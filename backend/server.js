@@ -379,7 +379,7 @@ const DEFAULT_SITE = {
     terms_exclusions: 'For team safety and regulatory compliance, cleaners do NOT handle biohazards (blood, bodily fluids, human/pet waste, litter boxes), mold/asbestos remediation, pest infestations, exterior upper-story windows, moving furniture over 30 lbs, climbing ladders higher than a 2-step stool, or dishwashing/heavy clutter organizing unless explicitly agreed.',
     terms_risks: 'Cleaning Risk & Liability Disclosure: (1) Pre-existing Wear & Fragile Surfaces — we are not liable for pre-existing scratches, unsealed marble/granite etching, loose grout/tiles, brittle blinds, unstable shelves, or worn paint/wallpaper. (2) Valuables & Electronics — please secure cash, jewelry, heirlooms, fragile collectibles, firearms, and delicate electronics before arrival. (3) Pets & Home Access — pets anxious around vacuums or new people must be crated or secured; please share accurate alarm/gate codes. (4) Surface & Chemical Compatibility — notify us of specialty finishes or custom cleaners you prefer us to use. (5) Damage Claims — any accidental breakage must be reported within 48 hours; maximum liability is limited to repair/replacement value up to $1,000 or 2x the cleaning fee (whichever is greater) unless covered by general liability insurance.',
   },
-  logo_version: 1,
+  logo_version: 3,
   plugins: {
     black_november: {
       enabled: true,
@@ -2305,9 +2305,39 @@ async function runFollowupSweep(now = Date.now()) {
   return result;
 }
 
+async function migrateRebrandPropertySolutions() {
+  if (SETTINGS_CACHE.get('rebrand_property_solutions_v1')) return;
+  const replaceBrand = (val) => {
+    if (typeof val === 'string') {
+      return val
+        .replace(/Bovic Premier Cleaning &amp; Painting Solutions LLC/gi, 'BOVIC Premier Cleaning &amp; Property Solutions')
+        .replace(/Bovic Premier Cleaning &amp; Painting Solutions/gi, 'BOVIC Premier Cleaning &amp; Property Solutions')
+        .replace(/Bovic Premier Cleaning & Painting Solutions LLC/gi, 'BOVIC Premier Cleaning & Property Solutions')
+        .replace(/Bovic Premier Cleaning & Painting Solutions/gi, 'BOVIC Premier Cleaning & Property Solutions')
+        .replace(/Bovic Premier Cleaning Pros LLC/gi, 'BOVIC Premier Cleaning & Property Solutions');
+    }
+    if (Array.isArray(val)) return val.map(replaceBrand);
+    if (val && typeof val === 'object') {
+      const out = {};
+      for (const [k, v] of Object.entries(val)) out[k] = replaceBrand(v);
+      return out;
+    }
+    return val;
+  };
+  await deleteSetting('logo_main');
+  const customFile = path.join(CUSTOM_LOGOS_DIR, 'main.png');
+  try { if (fs.existsSync(customFile)) fs.unlinkSync(customFile); } catch {}
+  const cur = replaceBrand(getSite());
+  cur.logo_version = Date.now();
+  await setSetting('site', cur);
+  await setSetting('rebrand_property_solutions_v1', '1');
+  console.log('[Migration] Rebranded saved site settings & reset logo_main to BOVIC Premier Cleaning & Property Solutions');
+}
+
 async function startServer() {
   await db.init();
   await loadSettingsCache();
+  await migrateRebrandPropertySolutions();
   JWT_SECRET = await resolveJwtSecret();
   refreshStripeRuntime();
   await catalog.init();

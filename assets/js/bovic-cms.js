@@ -253,7 +253,7 @@
       el.id = 'bovic-app-banner';
       el.setAttribute('role', 'dialog');
       el.setAttribute('aria-label', 'Install the Bovic app');
-      el.innerHTML = `<img src="/assets/images/favicons/apple-touch-icon.png?v=2" alt="">
+      el.innerHTML = `<img src="/assets/images/favicons/apple-touch-icon.png?v=3" alt="">
         <div class="t"><strong>Get the Bovic app</strong>Book in seconds from your home screen. Free, no app store.
           <div class="ios">${iosSteps()}</div></div>
         <button type="button" class="go">Install</button>
@@ -348,7 +348,7 @@
     }
     return {
       site: {
-        company_name: 'Bovic Premier Cleaning & Painting Solutions LLC',
+        company_name: 'BOVIC Premier Cleaning & Property Solutions',
         tagline: 'Premier Cleaning & Painting in North Atlanta',
         phone: '678-799-4634',
         booking_email: 'booking@boviccleaning.com',
@@ -978,7 +978,7 @@
         const schema = {
           '@context': 'https://schema.org',
           '@type': ['HomeAndConstructionBusiness', 'CleaningService', 'HousePainter'],
-          name: s.company_name || 'Bovic Premier Cleaning & Painting Solutions LLC',
+          name: s.company_name || 'BOVIC Premier Cleaning & Property Solutions',
           url: baseForSchema,
           telephone: s.phone || '678-799-4634',
           email: s.booking_email || 'booking@boviccleaning.com',

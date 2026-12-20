@@ -1074,7 +1074,7 @@
   }
 
   function updateSerpPreview() {
-    const t = document.getElementById('seo-default-title').value || 'Bovic Premier Cleaning & Painting Solutions LLC';
+    const t = document.getElementById('seo-default-title').value || 'BOVIC Premier Cleaning & Property Solutions';
     const d = document.getElementById('seo-meta-desc').value || '';
     const u = document.getElementById('seo-canonical').value || 'https://boviccleaning.com';
     document.getElementById('seo-serp-title').textContent = t.slice(0, 65);

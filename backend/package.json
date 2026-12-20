@@ -1,7 +1,7 @@
 {
   "name": "bovic-premier-cleaning-backend",
   "version": "1.0.0",
-  "description": "Booking Calendar, Painting Estimates, Stripe Checkout, Automated Reminders & Super Admin Backend for Bovic Premier Cleaning & Painting Solutions LLC",
+  "description": "Booking Calendar, Painting Estimates, Stripe Checkout, Automated Reminders & Super Admin Backend for BOVIC Premier Cleaning & Property Solutions",
   "main": "server.js",
   "engines": {
     "node": ">=22.5.0"

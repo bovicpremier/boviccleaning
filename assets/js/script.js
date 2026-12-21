@@ -1162,9 +1162,8 @@
         var originalBtnHtml = $submitBtn.is("button") ? $submitBtn.html() : $submitBtn.val();
         var loadingText = $submitBtn.data("loading-text") || "Sending...";
         var $result = $form.find(".result");
-        if (!$result.length) {
-          $result = $('<div class="result"></div>').appendTo($form);
-        }
+        if (!$result.length) $result = $form.next(".result");
+        if (!$result.length) $result = $('<div class="result"></div>').appendTo($form);
 
         $submitBtn.prop("disabled", true).addClass("loading");
         if ($submitBtn.is("button")) $submitBtn.text(loadingText);
@@ -1194,6 +1193,13 @@
                 ? "Thank you for subscribing to BOVIC Premier Cleaning & Property Solutions updates!"
                 : "Thank you! We received your message and will get back to you shortly.")).addClass("success");
               $form.find('input[type="text"], input[type="email"], input[type="tel"], textarea').val("");
+              if (isNewsletter) {
+                if ($form.has($result).length) {
+                  $form.children().not($result).slideUp(200);
+                } else {
+                  $form.slideUp(200);
+                }
+              }
             } else {
               $result.text((response && response.error) || "Sorry, your message could not be sent right now. Please call or text 678-799-4634.").addClass("error");
             }

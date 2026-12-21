@@ -30822,3 +30822,20 @@ img[src*="bovic-logo"] {
 .contact-form-validated .result.error {
   color: #dc2626;
 }
+
+.footer-widget-two__newsletter .result.success {
+  color: #15803d;
+  background: rgba(21, 128, 61, 0.1);
+  border: 1px solid rgba(21, 128, 61, 0.25);
+  border-radius: 10px;
+  padding: 12px 20px;
+  font-size: 15px;
+  font-weight: 600;
+  margin-top: 0;
+}
+.footer-widget-two__newsletter .result.error {
+  color: #dc2626;
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 8px;
+}

@@ -30800,3 +30800,25 @@ img[src*="bovic-logo"] {
   transform: none !important;
   transition: none !important;
 }
+
+/* Clear, high-contrast feedback for newsletter & contact form submissions */
+.contact-form-validated .result {
+  margin-top: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.site-footer__newsletter-form .result.success,
+.site-footer .result.success {
+  color: #86efac;
+}
+.site-footer__newsletter-form .result.error,
+.site-footer .result.error {
+  color: #fca5a5;
+}
+.contact-form-validated .result.success {
+  color: #15803d;
+}
+.contact-form-validated .result.error {
+  color: #dc2626;
+}

@@ -1159,51 +1159,60 @@
       submitHandler: function (form) {
         var $form = $(form);
         var $submitBtn = $form.find('button[type="submit"], input[type="submit"]');
-        var originalBtnText = $submitBtn.val() || $submitBtn.text();
+        var originalBtnHtml = $submitBtn.is("button") ? $submitBtn.html() : $submitBtn.val();
         var loadingText = $submitBtn.data("loading-text") || "Sending...";
         var $result = $form.find(".result");
+        if (!$result.length) {
+          $result = $('<div class="result"></div>').appendTo($form);
+        }
 
         $submitBtn.prop("disabled", true).addClass("loading");
-        if ($submitBtn.is("button")) $submitBtn.data("original-text", originalBtnText).text(loadingText);
-        else if ($submitBtn.is("input")) $submitBtn.data("original-val", originalBtnText).val(loadingText);
+        if ($submitBtn.is("button")) $submitBtn.text(loadingText);
+        else if ($submitBtn.is("input")) $submitBtn.val(loadingText);
         $result.removeClass("success error").text("");
 
-        // Static hosting (GitHub Pages) has no backend, so messages are delivered
-        // to the business inbox through FormSubmit's AJAX endpoint.
         var isNewsletter = !$form.find('[name="message"], textarea').length && !$form.find('[name="name"]').length;
-        var payload = $form.serialize() +
-          "&_subject=" + encodeURIComponent(isNewsletter ? "New newsletter subscriber - boviccleaning.com" : "New website inquiry - boviccleaning.com") +
-          "&_template=table&_captcha=false&_honey=" +
-          "&page=" + encodeURIComponent(location.pathname);
+        var payload = {
+          email: ($form.find('[name="email"]').val() || "").trim(),
+          name: ($form.find('[name="name"]').val() || "").trim(),
+          phone: ($form.find('[name="phone"], [name="Phone"]').val() || "").trim(),
+          service: ($form.find('[name="service"]').val() || "").trim(),
+          message: ($form.find('[name="message"], textarea').val() || "").trim(),
+          page: location.pathname
+        };
+
         $.ajax({
-          url: "https://formsubmit.co/ajax/info@boviccleaning.com",
+          url: "/api/contact",
           type: "POST",
-          data: payload,
+          contentType: "application/json; charset=utf-8",
+          data: JSON.stringify(payload),
           dataType: "json",
           headers: { Accept: "application/json" },
           success: function (response) {
-            if (response && (response.success === true || response.success === "true")) {
-              $result.text(isNewsletter
+            if (response && response.success) {
+              $result.text(response.message || (isNewsletter
                 ? "Thank you for subscribing to BOVIC Premier Cleaning & Property Solutions updates!"
-                : "Thank you! We received your message and will get back to you shortly.").addClass("success");
+                : "Thank you! We received your message and will get back to you shortly.")).addClass("success");
               $form.find('input[type="text"], input[type="email"], input[type="tel"], textarea').val("");
             } else {
-              $result.text("Sorry, your message could not be sent right now. Please call or text 678-799-4634 or email info@boviccleaning.com.").addClass("error");
+              $result.text((response && response.error) || "Sorry, your message could not be sent right now. Please call or text 678-799-4634.").addClass("error");
             }
           },
           error: function (xhr) {
             var msg = "Sorry, your message could not be sent. Please call or text 678-799-4634 or email info@boviccleaning.com.";
-            if (xhr.status === 0) {
+            if (xhr.responseJSON && xhr.responseJSON.error) {
+              msg = xhr.responseJSON.error;
+            } else if (xhr.responseText && xhr.status >= 400 && xhr.status < 500) {
+              msg = xhr.responseText;
+            } else if (xhr.status === 0) {
               msg = "Network error. Please check your connection.";
-            } else if (xhr.status >= 500) {
-              msg = "Server error. Please try again later.";
             }
             $result.text(msg).addClass("error");
           },
           complete: function () {
             $submitBtn.prop("disabled", false).removeClass("loading");
-            if ($submitBtn.is("button")) $submitBtn.text($submitBtn.data("original-text") || originalBtnText);
-            else if ($submitBtn.is("input")) $submitBtn.val($submitBtn.data("original-val") || originalBtnText);
+            if ($submitBtn.is("button")) $submitBtn.html(originalBtnHtml);
+            else if ($submitBtn.is("input")) $submitBtn.val(originalBtnHtml);
           }
         });
         return false;

@@ -1366,8 +1366,11 @@ function publicBookingSummary(b) {
 
 // Public Contact & Newsletter Form Handler (replaces legacy sendemail.php)
 app.post('/api/contact', async (req, res) => {
+  const wantsJson = (req.headers.accept || '').includes('application/json') || req.is('application/json');
+  const replyErr = (status, error) => wantsJson ? res.status(status).json({ success: false, error }) : res.status(status).send(error);
+
   if (!checkRate(`contact:${clientIp(req)}`, 10, 15 * 60 * 1000)) {
-    return res.status(429).send('Too many requests. Please wait a few minutes or call 678-799-4634.');
+    return replyErr(429, 'Too many requests. Please wait a few minutes or call 678-799-4634.');
   }
   const f = req.body || {};
   const email = String(f.email || '').trim();
@@ -1377,7 +1380,7 @@ app.post('/api/contact', async (req, res) => {
   const message = String(f.message || '').trim();
 
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return res.status(400).send('Please provide a valid email address.');
+    return replyErr(400, 'Please provide a valid email address.');
   }
 
   const isNewsletter = !name && !message && !phone;
@@ -1394,17 +1397,22 @@ app.post('/api/contact', async (req, res) => {
     ${message ? `<p><strong>Message:</strong><br>${mailer.esc(message).replace(/\n/g, '<br>')}</p>` : ''}
   `;
 
-  await mailer.sendEmail({
-    to: process.env.ADMIN_ALERT_EMAIL || 'booking@boviccleaning.com',
-    emailType: isNewsletter ? 'newsletter' : 'contact_inquiry',
-    subject,
-    html,
-    textPreview: `${subject} (${email})`,
-  });
+  try {
+    await mailer.sendEmail({
+      to: process.env.ADMIN_ALERT_EMAIL || 'booking@boviccleaning.com',
+      emailType: isNewsletter ? 'newsletter' : 'contact_inquiry',
+      subject,
+      html,
+      textPreview: `${subject} (${email})`,
+    });
+  } catch (err) {
+    console.error('[Contact/Newsletter Email Error]', err.message);
+  }
 
-  res.send(isNewsletter
+  const okMsg = isNewsletter
     ? 'Thank you for subscribing to BOVIC Premier Cleaning & Property Solutions updates!'
-    : 'Thank you! We received your message and will get back to you shortly.');
+    : 'Thank you! We received your message and will get back to you shortly.';
+  return wantsJson ? res.json({ success: true, message: okMsg }) : res.send(okMsg);
 });
 
 // ============================================================

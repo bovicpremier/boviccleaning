@@ -1,0 +1,16 @@
+# Reverse proxy for BOVIC Premier Cleaning & Property Solutions
+# Works immediately via IP (HTTP) and automatically provisions HTTPS
+# for boviccleaning.com + www.boviccleaning.com once DNS points to 212.56.41.135.
+
+http://212.56.41.135 {
+    reverse_proxy 127.0.0.1:3000
+}
+
+www.boviccleaning.com {
+    redir https://boviccleaning.com{uri} permanent
+}
+
+boviccleaning.com {
+    encode gzip zstd
+    reverse_proxy 127.0.0.1:3000
+}

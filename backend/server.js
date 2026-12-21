@@ -1405,6 +1405,12 @@ app.post('/api/contact', async (req, res) => {
       html,
       textPreview: `${subject} (${email})`,
     });
+    const bookUrl = `${BASE_URL}/book.html`;
+    if (isNewsletter) {
+      await mailer.sendNewsletterWelcome(email, { bookUrl, unsubscribeUrl: unsubscribeUrl(email) });
+    } else {
+      await mailer.sendContactConfirmation({ name, email, service, message, bookUrl });
+    }
   } catch (err) {
     console.error('[Contact/Newsletter Email Error]', err.message);
   }

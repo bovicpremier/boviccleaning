@@ -362,10 +362,46 @@ async function sendFollowupRebook(b, { days, bookUrl, unsubscribeUrl, offerText 
   });
 }
 
+async function sendNewsletterWelcome(email, { bookUrl, unsubscribeUrl }) {
+  return sendEmail({
+    to: email,
+    emailType: 'newsletter_welcome',
+    subject: 'Welcome to BOVIC Premier Cleaning & Property Solutions!',
+    headers: listUnsubHeaders(unsubscribeUrl),
+    html: wrapHtml('Thanks for subscribing!', `
+      <p>Hi there,</p>
+      <p>Welcome to <strong>BOVIC Premier Cleaning &amp; Property Solutions</strong>! You're now on our list for seasonal offers, cleaning tips, and property care updates across North Atlanta.</p>
+      <p>Need a spotless home, office clean, or free interior/exterior painting estimate? Book online in under a minute:</p>
+      ${button(bookUrl, 'Book a Service Online')}
+      <p>Or call/text us anytime at <strong>678-799-4634</strong>.</p>
+      ${unsubscribeNote(unsubscribeUrl)}`),
+    textPreview: `Newsletter welcome email sent to ${email}.`,
+  });
+}
+
+async function sendContactConfirmation({ name, email, service, message, bookUrl }) {
+  const first = String(name || '').trim().split(/\s+/)[0] || 'there';
+  return sendEmail({
+    to: email,
+    emailType: 'contact_confirmation',
+    subject: 'We received your message — BOVIC Premier Cleaning & Property Solutions',
+    html: wrapHtml('We got your message!', `
+      <p>Hi <strong>${esc(first)}</strong>,</p>
+      <p>Thank you for contacting <strong>BOVIC Premier Cleaning &amp; Property Solutions</strong>. Our team has received your inquiry and will reply shortly.</p>
+      ${service ? `<p><strong>Service:</strong> ${esc(service)}</p>` : ''}
+      ${message ? `<p style="background:${BRAND_CREAM};border-left:4px solid ${BRAND_GOLD};padding:12px 14px;border-radius:6px;">${nl2br(message)}</p>` : ''}
+      <p>Want to pick a date right away?</p>
+      ${button(bookUrl, 'Book Online or Request Free Estimate')}`),
+    textPreview: `Contact confirmation sent to ${email}.`,
+  });
+}
+
 module.exports = {
   emailProvider,
   sendFollowupThanks,
   sendFollowupRebook,
+  sendNewsletterWelcome,
+  sendContactConfirmation,
   esc,
   formatMoney,
   sendEmail,

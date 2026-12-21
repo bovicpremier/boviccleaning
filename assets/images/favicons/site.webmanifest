@@ -3,7 +3,7 @@
   "name": "BOVIC Premier Cleaning & Property Solutions",
   "short_name": "BOVIC Premier",
   "description": "Book home & office cleaning or a free painting estimate in North Atlanta.",
-  "start_url": "/index.html?source=app",
+  "start_url": "/?source=app",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
@@ -14,7 +14,7 @@
     { "src": "android-chrome-512x512.png?v=3", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ],
   "shortcuts": [
-    { "name": "Book a cleaning", "short_name": "Book", "url": "/book.html?source=app", "icons": [{ "src": "android-chrome-192x192.png?v=3", "sizes": "192x192" }] },
-    { "name": "Pricing", "url": "/pricing.html?source=app", "icons": [{ "src": "android-chrome-192x192.png?v=3", "sizes": "192x192" }] }
+    { "name": "Book a cleaning", "short_name": "Book", "url": "/book?source=app", "icons": [{ "src": "android-chrome-192x192.png?v=3", "sizes": "192x192" }] },
+    { "name": "Pricing", "url": "/pricing?source=app", "icons": [{ "src": "android-chrome-192x192.png?v=3", "sizes": "192x192" }] }
   ]
 }

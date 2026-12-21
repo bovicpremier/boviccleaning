@@ -221,7 +221,7 @@
       set() { try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch { /* private mode */ } },
     };
     const recentlyDismissed = Date.now() - store.get() < 14 * 86400000;
-    const onBookingFlow = /book\.html$/.test(location.pathname) && /status=|session_id=/.test(location.search);
+    const onBookingFlow = /\/book(\.html)?$/i.test(location.pathname) && /status=|session_id=/.test(location.search);
     let deferredPrompt = null;
 
     const css = document.createElement('style');
@@ -555,7 +555,7 @@
             btn.firstChild.nodeValue = fixText(s.hero.cta_text) + ' ';
           }
           // The hero button is the main call to action: it always opens the booking page
-          if (btn) btn.setAttribute('href', 'book.html');
+          if (btn) btn.setAttribute('href', '/book');
         }
       }
       if (s.about) {
@@ -621,7 +621,7 @@
 
       // 9. Seasonal Promo Plugin: Top Ribbon + Floating Black Icon Widget & Deal Card
       const promo = data.activePromo;
-      const onAdmin = /\/admin\.html$/i.test(location.pathname);
+      const onAdmin = /\/admin(\.html)?$/i.test(location.pathname);
       if (promo && !onAdmin && !document.getElementById('bovic-promo-bar')) {
         const isXmas = promo.theme === 'christmas';
         const dismissKey = `bovic_promo_dismiss_${promo.key}_${promo.promo_code}`;
@@ -648,7 +648,7 @@
           msg.textContent = `${promo.title || ''}${promo.promo_code ? ` · Code: ${promo.promo_code}` : ''}`;
 
           const cta = document.createElement('a');
-          cta.href = promo.promo_code ? `book.html?promo=${encodeURIComponent(promo.promo_code)}` : 'book.html';
+          cta.href = promo.promo_code ? `/book?promo=${encodeURIComponent(promo.promo_code)}` : '/book';
           cta.textContent = promo.cta_text || 'Book Now';
           cta.style.cssText = 'background:#d92f78;color:#0b0d10;font-weight:700;padding:4px 12px;border-radius:999px;text-decoration:none;font-size:12px;white-space:nowrap;';
 
@@ -877,7 +877,7 @@
           }
 
           const actionBtn = document.createElement('a');
-          actionBtn.href = promo.promo_code ? `book.html?promo=${encodeURIComponent(promo.promo_code)}` : 'book.html';
+          actionBtn.href = promo.promo_code ? `/book?promo=${encodeURIComponent(promo.promo_code)}` : '/book';
           actionBtn.textContent = promo.cta_text || 'Claim Offer & Book Now';
           actionBtn.style.cssText = 'display:block;width:100%;text-align:center;background:#d92f78;color:#0b0d10;font-weight:700;font-size:13.5px;padding:10px 14px;border-radius:10px;text-decoration:none;';
           actionBtn.addEventListener('click', (ev) => {
@@ -944,7 +944,7 @@
         }
         if (seo.meta_keywords) setMeta('name', 'keywords', seo.meta_keywords);
         // Theme demo / template pages are never indexed (keep in sync with DEMO_PAGE_RE in backend/server.js)
-        const DEMO_PAGE_RE = /^(index\d.*|index-.*|.*one-page.*|profile-.*|my-profile.*|cart|checkout|wishlist|products?|product-details|coming-soon|login|sign-up|404)\.html$/i;
+        const DEMO_PAGE_RE = /^(index\d.*|index-.*|.*one-page.*|profile-.*|my-profile.*|cart|checkout|wishlist|products?|product-details|coming-soon|login|sign-up|404)(\.html)?$/i;
         const pageFile = location.pathname.split('/').pop() || '';
         const noindexPage = DEMO_PAGE_RE.test(pageFile);
         setMeta('name', 'robots', seo.robots_index === false || noindexPage ? 'noindex, nofollow' : 'index, follow');

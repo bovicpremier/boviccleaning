@@ -792,7 +792,7 @@ app.get('/robots.txt', (req, res) => {
     demoPages = fs.readdirSync(path.resolve(__dirname, '..')).filter(f => DEMO_PAGE_RE.test(f)).sort();
   } catch {}
   const lines = allowIndex
-    ? ['User-agent: *', 'Allow: /', 'Disallow: /admin.html', 'Disallow: /backend/', 'Disallow: /api/',
+    ? ['User-agent: *', 'Allow: /', 'Disallow: /admin', 'Disallow: /admin.html', 'Disallow: /backend/', 'Disallow: /deploy/', 'Disallow: /api/',
       ...demoPages.map(f => `Disallow: /${f}`), `Sitemap: ${baseUrl}/sitemap.xml`]
     : ['User-agent: *', 'Disallow: /'];
   res.type('text/plain').send(lines.join('\n') + '\n');
@@ -826,7 +826,8 @@ app.get('/sitemap.xml', (req, res) => {
   const today = businessToday();
   const escXml = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const urls = files.map(f => {
-    const loc = f === 'index.html' ? `${baseUrl}/` : `${baseUrl}/${f}`;
+    const cleanSlug = f.replace(/\.html$/i, '');
+    const loc = f === 'index.html' ? `${baseUrl}/` : `${baseUrl}/${cleanSlug}`;
     const prio = priorityMap[f.toLowerCase()] || '0.7';
     return `  <url><loc>${escXml(loc)}</loc><lastmod>${today}</lastmod><priority>${prio}</priority></url>`;
   }).join('\n');
@@ -855,7 +856,21 @@ app.use((req, res, next) => {
 });
 
 // Placeholder-content pages → About (302, so they can be re-enabled later without browsers caching the redirect)
-app.get(HIDDEN_PAGES.map(p => '/' + p), (req, res) => res.redirect(302, '/about.html'));
+app.get(HIDDEN_PAGES.flatMap(p => ['/' + p, '/' + p.replace(/\.html$/i, '')]), (req, res) => res.redirect(302, '/about'));
+
+// Clean URLs: 301 redirect /index.html -> / and /:page.html -> /:page (preserving query strings)
+const SITE_ROOT = path.resolve(__dirname, '..');
+app.get('/index.html', (req, res) => {
+  const qs = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+  res.redirect(301, '/' + qs);
+});
+app.get(/^\/([a-z0-9-]+)\.html$/i, (req, res, next) => {
+  const slug = req.params[0];
+  const filePath = path.join(SITE_ROOT, `${slug}.html`);
+  if (!fs.existsSync(filePath)) return next();
+  const qs = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+  res.redirect(301, `/${slug}${qs}`);
+});
 
 // Service worker for the installable app: browsers must always re-check it so updates roll out
 app.get('/sw.js', (req, res) => {
@@ -866,7 +881,7 @@ app.get('/sw.js', (req, res) => {
 // Google Search Console "HTML tag" verification: the check reads the raw homepage HTML
 // (it doesn't wait for bovic-cms.js), so put the saved token into the <head> on the server.
 const HOME_HTML_PATH = path.resolve(__dirname, '..', 'index.html');
-app.get(['/', '/index.html'], (req, res, next) => {
+app.get('/', (req, res, next) => {
   const s = getSite();
   const token = (s.marketing && s.marketing.search_console_token) || '';
   if (!/^[A-Za-z0-9_-]{10,80}$/.test(token)) return next(); // nothing saved: serve the file as usual
@@ -902,6 +917,13 @@ app.use('/assets', express.static(path.resolve(__dirname, '..', 'assets'), {
   maxAge: '7d',
   etag: true,
 }));
+// Clean extensionless page routes (/services, /book, /pricing, /about, /contact, /admin, etc.)
+app.get(/^\/([a-z0-9-]+)$/i, (req, res, next) => {
+  const filePath = path.join(SITE_ROOT, `${req.params[0]}.html`);
+  if (!fs.existsSync(filePath)) return next();
+  res.setHeader('Cache-Control', 'no-cache');
+  res.sendFile(filePath);
+});
 app.use(express.static(path.resolve(__dirname, '..'), {
   etag: true,
   setHeaders(res, filePath) {
@@ -1272,8 +1294,8 @@ app.post('/api/bookings/checkout', async (req, res) => {
             quantity: 1,
           }],
           metadata: { booking_code: code, promo_code: promo ? promo.promo_code : '' },
-          success_url: `${originBase}/book.html?status=success&session_id={CHECKOUT_SESSION_ID}`,
-          cancel_url: `${originBase}/book.html?status=cancelled&code=${code}`,
+          success_url: `${originBase}/book?status=success&session_id={CHECKOUT_SESSION_ID}`,
+          cancel_url: `${originBase}/book?status=cancelled&code=${code}`,
         });
       } catch (err) {
         await cancelBooking(); // release the slot if Stripe is unreachable
@@ -1405,7 +1427,7 @@ app.post('/api/contact', async (req, res) => {
       html,
       textPreview: `${subject} (${email})`,
     });
-    const bookUrl = `${BASE_URL}/book.html`;
+    const bookUrl = `${BASE_URL}/book`;
     if (isNewsletter) {
       await mailer.sendNewsletterWelcome(email, { bookUrl, unsubscribeUrl: unsubscribeUrl(email) });
     } else {

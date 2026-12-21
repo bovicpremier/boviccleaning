@@ -2,10 +2,10 @@
 // Pages: always fetched fresh from the network, with the last copy used only when offline.
 // Scripts & styles under /assets/: network first. Images & fonts: from cache, refreshed in the background.
 // Never touches /api/ (bookings, payments, prices) or the admin portal.
-const VERSION = 'bovic-v10';
+const VERSION = 'bovic-v11';
 const PAGE_CACHE = VERSION + '-pages';
 const ASSET_CACHE = VERSION + '-assets';
-const PRECACHE = ['/index.html', '/book.html', '/pricing.html', '/contact.html'];
+const PRECACHE = ['/', '/book', '/pricing', '/contact'];
 
 const OFFLINE_HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>You're offline</title><style>body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:#172a54;color:#fff;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center;padding:16px}

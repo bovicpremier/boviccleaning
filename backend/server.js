@@ -898,7 +898,16 @@ app.get('/assets/images/resources/:file', (req, res, next) => {
   next();
 });
 
-app.use(express.static(path.resolve(__dirname, '..')));
+app.use('/assets', express.static(path.resolve(__dirname, '..', 'assets'), {
+  maxAge: '7d',
+  etag: true,
+}));
+app.use(express.static(path.resolve(__dirname, '..'), {
+  etag: true,
+  setHeaders(res, filePath) {
+    if (filePath.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache');
+  },
+}));
 
 // ============================================================
 // AUTHENTICATION MIDDLEWARE (HttpOnly Cookie + CSRF + Token Revocation)

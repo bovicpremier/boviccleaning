@@ -28,22 +28,10 @@
 
 
 
-  // Preloader
-  $(window).on('load', function (event) {
-    $('.js-preloader').delay(200).fadeOut(300);
-  });
+  // Preloader: instant paint (no artificial blocking overlay)
+  $('.js-preloader').remove();
 
-
-
-  // AOS Animation
-  if ($("[data-aos]").length) {
-    AOS.init({
-      duration: '1200',
-      disable: 'false',
-      easing: 'ease',
-      mirror: true
-    });
-  }
+  // Instant-render mode: keep all [data-aos] sections visible immediately without scroll-reveal lag
 
 
   // ===Datepicker===
@@ -1406,15 +1394,7 @@
     $(".dynamic-year").html(date.getFullYear());
   }
 
-  if ($(".wow").length) {
-    var wow = new WOW({
-      boxClass: "wow", // animated element css class (default is wow)
-      animateClass: "animated", // animation css class (default is animated)
-      mobile: true, // trigger animations on mobile devices (default is true)
-      live: true // act on asynchronously loaded content (default is true)
-    });
-    wow.init();
-  }
+  // Instant-render mode: skip WOW scroll-hiding so sections are visible immediately
 
 
 

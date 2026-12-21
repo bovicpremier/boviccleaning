@@ -30784,3 +30784,19 @@ img[src*="bovic-logo"] {
 .search-popup {
   display: none !important;
 }
+
+/* Instant-render performance overrides: no fullscreen preloader blocking or scroll-reveal hiding */
+.js-preloader,
+.loader.js-preloader {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.wow,
+[data-aos] {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: none !important;
+  transition: none !important;
+}

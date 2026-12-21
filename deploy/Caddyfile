@@ -3,6 +3,7 @@
 # for boviccleaning.com + www.boviccleaning.com once DNS points to 212.56.41.135.
 
 http://212.56.41.135 {
+    encode zstd gzip
     reverse_proxy 127.0.0.1:3000
 }
 
@@ -11,6 +12,6 @@ www.boviccleaning.com {
 }
 
 boviccleaning.com {
-    encode gzip zstd
+    encode zstd gzip
     reverse_proxy 127.0.0.1:3000
 }

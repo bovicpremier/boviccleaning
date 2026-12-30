@@ -1201,6 +1201,10 @@ app.post('/api/bookings/checkout', async (req, res) => {
     if (phone.replace(/\D/g, '').length < 7) return res.status(400).json({ error: 'Please enter a valid phone number.' });
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !TIME_SLOTS.includes(slot)) return res.status(400).json({ error: 'Please pick a date and time slot on the calendar.' });
     if (date < businessToday()) return res.status(400).json({ error: 'That date has already passed.' });
+    const [yy, mm, dd] = date.split('-').map(Number);
+    if (new Date(Date.UTC(yy, mm - 1, dd)).getUTCDay() === 0) {
+      return res.status(400).json({ error: 'We are closed on Sundays. Please select Monday through Saturday.' });
+    }
     if (closedSlotsFor(date).includes(slot)) return res.status(400).json({ error: 'That arrival window has already passed or is too soon — please pick a later time.' });
 
     const svc = catalog.SERVICES[b.service_key];

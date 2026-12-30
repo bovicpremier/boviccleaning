@@ -340,15 +340,18 @@
 
     for (let d = 1; d <= daysInMonth; d++) {
       const iso = `${ym}-${String(d).padStart(2, '0')}`;
+      const dow = new Date(y, m, d).getDay();
+      const isSunday = dow === 0;
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'cal-day' + (state.date === iso ? ' selected' : '');
+      btn.className = 'cal-day' + (state.date === iso ? ' selected' : '') + (isSunday ? ' cal-sunday' : '');
       btn.textContent = d;
 
       const slotsForDay = state.availability.bookedSlots[iso] || {};
       const allFull = state.availability.timeSlots.every(s => (slotsForDay[s] || 0) >= state.availability.maxPerSlot || closedFor(iso).includes(s));
-      if (iso < todayStr || blockedSet.has(iso) || allFull) {
+      if (isSunday || iso < todayStr || blockedSet.has(iso) || allFull) {
         btn.disabled = true;
+        if (isSunday) btn.title = 'Closed on Sundays';
       } else {
         btn.addEventListener('click', () => selectDate(iso));
       }

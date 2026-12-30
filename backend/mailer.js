@@ -1,5 +1,6 @@
 const nodemailer = require('nodemailer');
 const db = require('./db');
+const { generateInvoicePdf } = require('./invoice-pdf');
 
 const BRAND_DARK = '#172a54';
 const BRAND_PINK = '#ec2088';
@@ -62,11 +63,18 @@ function getTransporter(provider) {
   return cachedTransport;
 }
 
-async function sendViaResend({ from, to, subject, html, headers, replyTo }) {
+async function sendViaResend({ from, to, subject, html, headers, replyTo, attachments }) {
+  const payload = { from, to: [to], subject, html, headers, ...(replyTo ? { reply_to: replyTo } : {}) };
+  if (Array.isArray(attachments) && attachments.length) {
+    payload.attachments = attachments.map(a => ({
+      filename: a.filename,
+      content: Buffer.isBuffer(a.content) ? a.content.toString('base64') : String(a.content),
+    }));
+  }
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from, to: [to], subject, html, headers, ...(replyTo ? { reply_to: replyTo } : {}) }),
+    body: JSON.stringify(payload),
     signal: AbortSignal.timeout(15000),
   });
   if (!res.ok) {
@@ -206,9 +214,9 @@ function button(url, label) {
   return `<p style="margin:22px 0;"><a href="${esc(url)}" style="background:${BRAND_GOLD};color:${BRAND_DARK};padding:13px 26px;border-radius:999px;text-decoration:none;font-weight:700;display:inline-block;">${esc(label)}</a></p>`;
 }
 
-async function sendEmail({ bookingId = null, to, emailType, subject, html, textPreview, headers }) {
+async function sendEmail({ bookingId = null, to, emailType, subject, html, textPreview, headers, attachments }) {
   const provider = emailProvider();
-  const fromName = process.env.FROM_NAME || 'BOVIC Premier Cleaning & Property Solutions';
+  const fromName = process.env.FROM_NAME || 'Bovic Premier Cleaning & Property Solutions LLC';
   const fromEmail = process.env.FROM_EMAIL || 'booking@boviccleaning.com';
   const from = `"${fromName.replace(/"/g, '')}" <${fromEmail}>`;
   const replyTo = process.env.REPLY_TO_EMAIL || '';
@@ -216,8 +224,8 @@ async function sendEmail({ bookingId = null, to, emailType, subject, html, textP
 
   if (provider) {
     try {
-      if (provider === 'resend') await sendViaResend({ from, to, subject, html, headers, replyTo });
-      else await getTransporter(provider).sendMail({ from, to, subject, html, headers, ...(replyTo ? { replyTo } : {}) });
+      if (provider === 'resend') await sendViaResend({ from, to, subject, html, headers, replyTo, attachments });
+      else await getTransporter(provider).sendMail({ from, to, subject, html, headers, ...(replyTo ? { replyTo } : {}), ...(attachments ? { attachments } : {}) });
       status = 'sent';
     } catch (err) {
       console.error(`[Mailer Error] (${provider})`, err.message);
@@ -237,22 +245,36 @@ async function sendEmail({ bookingId = null, to, emailType, subject, html, textP
 
 const adminEmail = () => process.env.ADMIN_ALERT_EMAIL || 'booking@boviccleaning.com';
 
+async function buildInvoiceAttachment(b, opts) {
+  try {
+    const buf = await generateInvoicePdf(b, opts);
+    const shortCode = String(b.booking_code || '000000').replace(/^BOV-/i, '');
+    return [{ filename: `BOVIC-Invoice-INV-${shortCode}.pdf`, content: buf, contentType: 'application/pdf' }];
+  } catch (err) {
+    console.error('[Invoice PDF Error]', err.message);
+    return [];
+  }
+}
+
 async function sendBookingConfirmation(b) {
+  const methodLabel = b.payment_method ? String(b.payment_method).toUpperCase() : 'Card / Online';
+  const attachments = await buildInvoiceAttachment(b, { paid: true, statusPill: 'PAID IN FULL', stampTop: 'PAID IN FULL', methodLabel });
   await sendEmail({
     bookingId: b.id,
     to: b.customer_email,
     emailType: 'confirmation',
     subject: `Official Invoice & Booking Confirmed (${b.booking_code}) — ${b.cleaning_date} at ${b.time_slot}`,
+    attachments,
     html: wrapHtml('Your Cleaning Is Confirmed — Official Paid Invoice', `
       <p>Hi <strong>${esc(b.customer_name)}</strong>,</p>
-      <p>Thank you for booking with <strong>BOVIC Premier Cleaning &amp; Property Solutions</strong>! Your payment has been received and your appointment is locked in on our calendar.</p>
+      <p>Thank you for booking with <strong>Bovic Premier Cleaning &amp; Property Solutions LLC</strong>! Your payment has been received, your appointment is on our calendar, and your official PDF invoice is attached.</p>
       ${invoiceBlock(b, {
         statusLabel: 'Total Paid',
         stampTop: '✓ PAID IN FULL',
         stampSub: 'BOVIC PREMIER · VERIFIED',
         stampColor: '#15803d',
         stampBg: '#f0fdf4',
-        methodLabel: b.payment_method ? String(b.payment_method).toUpperCase() : 'Card / Online',
+        methodLabel,
       })}
       <p>We'll email you friendly reminders <strong>24 hours</strong> and <strong>2 hours</strong> before your cleaning team arrives.</p>`),
     textPreview: `Paid invoice & confirmation ${b.booking_code} for ${b.cleaning_date} ${b.time_slot}.`,
@@ -272,14 +294,16 @@ async function sendBookingConfirmation(b) {
 }
 
 async function sendQuoteReceived(b) {
+  const attachments = await buildInvoiceAttachment(b, { paid: false, statusPill: 'QUOTE REQUESTED', stampTop: 'QUOTE REQUESTED', methodLabel: 'Free Custom Quote' });
   await sendEmail({
     bookingId: b.id,
     to: b.customer_email,
     emailType: 'quote_received',
-    subject: `Estimate Request Confirmed (${b.booking_code}) — BOVIC Premier`,
+    subject: `Estimate Request Confirmed (${b.booking_code}) — Bovic Premier`,
+    attachments,
     html: wrapHtml('Your Free Estimate Request Is Confirmed', `
       <p>Hi <strong>${esc(b.customer_name)}</strong>,</p>
-      <p>Thanks for reaching out to <strong>BOVIC Premier Cleaning &amp; Property Solutions</strong>! We've reserved your preferred time and will reply with your exact written quote shortly.</p>
+      <p>Thanks for reaching out to <strong>Bovic Premier Cleaning &amp; Property Solutions LLC</strong>! We've reserved your preferred time, attached your booking summary PDF, and will reply with your exact written quote shortly.</p>
       ${invoiceBlock(b, {
         statusLabel: 'Estimated Total',
         stampTop: '★ QUOTE REQUESTED',
@@ -390,14 +414,21 @@ async function sendStaffNotification({ to, subject, title, text, bookingId = nul
 }
 
 async function sendBookingReceived(b, payUrl, methodLabel) {
+  const attachments = await buildInvoiceAttachment(b, {
+    paid: false,
+    statusPill: payUrl ? 'INVOICE ISSUED' : 'CONFIRMED',
+    stampTop: payUrl ? 'INVOICE ISSUED' : 'BOOKING CONFIRMED',
+    methodLabel,
+  });
   await sendEmail({
     bookingId: b.id,
     to: b.customer_email,
     emailType: 'booking_received',
     subject: `Official Invoice & Booking Confirmation (${b.booking_code}) — ${b.cleaning_date} at ${b.time_slot}`,
-    html: wrapHtml('Booking Confirmed — Official Invoice', `
+    attachments,
+    html: wrapHtml('Booking Confirmed — Official Invoice Attached', `
       <p>Hi <strong>${esc(b.customer_name)}</strong>,</p>
-      <p>Thank you for booking with <strong>BOVIC Premier Cleaning &amp; Property Solutions</strong>! Your appointment slot is reserved. ${payUrl
+      <p>Thank you for booking with <strong>Bovic Premier Cleaning &amp; Property Solutions LLC</strong>! Your appointment slot is reserved and your official PDF invoice is attached to this email. ${payUrl
         ? `Please complete your payment via <strong>${esc(methodLabel)}</strong> using the button below.`
         : `Payment method: <strong>${esc(methodLabel)}</strong>.`}</p>
       ${invoiceBlock(b, {

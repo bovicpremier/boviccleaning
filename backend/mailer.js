@@ -1,9 +1,12 @@
 const nodemailer = require('nodemailer');
 const db = require('./db');
 
-const BRAND_DARK = '#0c342f';
-const BRAND_GOLD = '#f1ab21';
-const BRAND_CREAM = '#f7f4f1';
+const BRAND_DARK = '#172a54';
+const BRAND_PINK = '#ec2088';
+const BRAND_CYAN = '#29c5e0';
+const BRAND_GOLD = '#f5c84c';
+const BRAND_CREAM = '#fbf4ec';
+const LOGO_URL = `${(process.env.BASE_URL || 'https://boviccleaning.com').replace(/\/+$/, '')}/assets/images/resources/bovic-logo-2.png?v=5`;
 
 function esc(value) {
   return String(value == null ? '' : value)
@@ -75,18 +78,115 @@ async function sendViaResend({ from, to, subject, html, headers, replyTo }) {
 
 function wrapHtml(title, bodyHtml) {
   return `
-  <div style="font-family:'Segoe UI',Arial,sans-serif;max-width:600px;margin:0 auto;border:1px solid #ded8cf;border-radius:14px;overflow:hidden;color:${BRAND_DARK};">
-    <div style="background:${BRAND_DARK};padding:22px 28px;">
-      <h2 style="margin:0;font-size:21px;color:${BRAND_GOLD};">BOVIC Premier Cleaning &amp; Property Solutions</h2>
-      <p style="margin:4px 0 0;font-size:13px;color:#cfe3dd;">Buckhead · Sandy Springs · Roswell · Alpharetta · 678-799-4634</p>
+  <div style="font-family:'Segoe UI',Arial,sans-serif;max-width:650px;margin:0 auto;border:1px solid #e5dce4;border-radius:16px;overflow:hidden;color:${BRAND_DARK};background:#ffffff;">
+    <div style="background:${BRAND_DARK};padding:24px 28px;border-bottom:4px solid ${BRAND_PINK};">
+      <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;">
+        <tr>
+          <td style="width:78px;vertical-align:middle;">
+            <img src="${LOGO_URL}" alt="Bovic Premier Cleaning &amp; Property Solutions LLC" width="68" height="68" style="display:block;width:68px;height:68px;border-radius:50%;border:2px solid rgba(255,255,255,0.45);" />
+          </td>
+          <td style="vertical-align:middle;padding-left:12px;">
+            <div style="font-size:21px;font-weight:800;letter-spacing:0.3px;line-height:1.2;">
+              <span style="color:#ffffff;">Bovic</span> <span style="color:${BRAND_PINK};">Premier</span> <span style="color:#38d2ed;">Cleaning &amp; Property Solutions LLC</span>
+            </div>
+            <div style="font-size:13.5px;color:#dce7f8;margin-top:5px;">Peachtree City · Sharpsburg · Newnan · Fayetteville, GA · (678) 799-4634</div>
+          </td>
+        </tr>
+      </table>
     </div>
-    <div style="padding:28px;background:#ffffff;">
-      <h3 style="margin-top:0;color:${BRAND_DARK};">${esc(title)}</h3>
+    <div style="padding:28px;background:#ffffff;font-size:15px;line-height:1.6;">
+      <h3 style="margin-top:0;font-size:21px;color:${BRAND_DARK};">${esc(title)}</h3>
       ${bodyHtml}
     </div>
-    <div style="background:${BRAND_CREAM};padding:16px 28px;font-size:12px;color:#595752;border-top:1px solid #ded8cf;">
-      Questions or need to reschedule? Call/text <strong>678-799-4634</strong> or reply to <strong>booking@boviccleaning.com</strong>.
+    <div style="background:${BRAND_CREAM};padding:18px 28px;font-size:13.5px;color:#475569;border-top:1px solid #e5dce4;line-height:1.55;">
+      <strong style="color:${BRAND_DARK};">Bovic Premier Cleaning &amp; Property Solutions LLC</strong> · Licensed · Bonded · Insured · 100% Satisfaction Guarantee<br/>
+      Questions or need to reschedule? Call/text <strong>(678) 799-4634</strong> or reply to <strong>booking@boviccleaning.com</strong>.
     </div>
+  </div>`;
+}
+
+function invoiceStamp(topText, subText, borderColor, bgColor, textColor) {
+  return `
+    <div style="display:inline-block;border:3.5px double ${borderColor};background:${bgColor};color:${textColor};padding:9px 18px;border-radius:8px;text-align:center;transform:rotate(-5deg);font-family:'Segoe UI',Arial,sans-serif;">
+      <div style="font-size:15px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;line-height:1.2;">${esc(topText)}</div>
+      <div style="font-size:11.5px;font-weight:700;letter-spacing:0.9px;text-transform:uppercase;margin-top:3px;opacity:0.92;">${esc(subText)}</div>
+    </div>`;
+}
+
+function invoiceBlock(b, { statusLabel, stampTop, stampSub, stampColor = '#15803d', stampBg = '#f0fdf4', methodLabel = '' } = {}) {
+  const issueDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'America/New_York' });
+  const invNum = 'INV-' + String(b.booking_code || '').replace(/^BOV-/, '');
+  const txnRef = b.payment_reference || b.stripe_session_id || (b.payment_status === 'paid' ? `TXN-${String(b.booking_code || '').replace(/^BOV-/, '')}` : 'Pending Payment');
+  const payDate = b.payment_status === 'paid' ? issueDate : 'Due Upon Completion';
+  const discount = Number(b.discount_cents || 0);
+  const total = Number(b.price_cents || 0);
+  const subtotal = total + discount;
+  const isQuote = !total;
+
+  return `
+  <div style="border:1.5px solid #e5dce4;border-radius:12px;overflow:hidden;margin:18px 0;">
+    <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;background:#f8fafc;border-bottom:1px solid #e5dce4;">
+      <tr>
+        <td style="padding:16px 18px;vertical-align:middle;font-size:14px;line-height:1.6;">
+          <div style="font-size:12.5px;font-weight:700;letter-spacing:0.8px;color:#475569;text-transform:uppercase;">Official Invoice</div>
+          <div style="font-size:18px;font-weight:800;color:${BRAND_DARK};margin-top:2px;">${esc(invNum)}</div>
+          <div style="color:#334155;"><strong>Booking Code:</strong> ${esc(b.booking_code)}</div>
+          <div style="color:#334155;"><strong>Issue Date:</strong> ${esc(issueDate)}</div>
+          <div style="color:#334155;"><strong>Payment Date:</strong> ${esc(payDate)}</div>
+          <div style="color:#334155;"><strong>Transaction Reference:</strong> ${esc(txnRef)}</div>
+        </td>
+        <td style="padding:16px 18px;text-align:right;vertical-align:middle;">
+          ${invoiceStamp(stampTop || 'CONFIRMED', stampSub || 'BOVIC PREMIER · ATLANTA', stampColor, stampBg, stampColor)}
+        </td>
+      </tr>
+    </table>
+
+    <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.6;">
+      <tr>
+        <td style="padding:14px 18px;vertical-align:top;width:50%;border-bottom:1px solid #eee6da;">
+          <div style="font-size:12.5px;font-weight:700;color:#475569;text-transform:uppercase;margin-bottom:5px;">Billed To</div>
+          <strong>${esc(b.customer_name)}</strong><br/>
+          ${esc(b.customer_email)}<br/>
+          ${esc(b.customer_phone)}
+        </td>
+        <td style="padding:14px 18px;vertical-align:top;width:50%;border-bottom:1px solid #eee6da;">
+          <div style="font-size:12.5px;font-weight:700;color:#475569;text-transform:uppercase;margin-bottom:5px;">Service Location &amp; Schedule</div>
+          <strong>${esc(b.cleaning_date)} at ${esc(b.time_slot)} (ET)</strong><br/>
+          ${esc(b.address)}<br/>
+          ${esc(b.service_area)}, GA
+        </td>
+      </tr>
+    </table>
+
+    <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;font-size:14.5px;">
+      <tr style="background:#fbf4ec;color:${BRAND_DARK};font-size:13px;text-transform:uppercase;letter-spacing:0.5px;">
+        <th style="padding:11px 18px;text-align:left;border-bottom:1.5px solid #e5dce4;">Service Description</th>
+        <th style="padding:11px 18px;text-align:right;border-bottom:1.5px solid #e5dce4;">Amount</th>
+      </tr>
+      <tr>
+        <td style="padding:14px 18px;border-bottom:1px solid #eee6da;">
+          <strong style="font-size:15px;">${esc(b.service_type)}</strong><br/>
+          <span style="color:#475569;font-size:13.5px;">${esc(b.home_size)} · ${esc(b.frequency)}</span>
+          ${methodLabel ? `<br/><span style="color:#475569;font-size:13.5px;">Payment Method: ${esc(methodLabel)}</span>` : ''}
+        </td>
+        <td style="padding:14px 18px;text-align:right;border-bottom:1px solid #eee6da;font-weight:700;font-size:15px;white-space:nowrap;">
+          ${isQuote ? 'Custom Quote' : formatMoney(subtotal)}
+        </td>
+      </tr>
+      ${discount > 0 ? `
+      <tr>
+        <td style="padding:10px 18px;border-bottom:1px solid #eee6da;color:#15803d;font-size:14px;font-weight:600;">Promo Discount${b.promo_code ? ` (${esc(b.promo_code)})` : ''}</td>
+        <td style="padding:10px 18px;text-align:right;border-bottom:1px solid #eee6da;color:#15803d;font-weight:700;">-${formatMoney(discount)}</td>
+      </tr>` : ''}
+      <tr style="background:#172a54;color:#ffffff;">
+        <td style="padding:14px 18px;font-weight:700;font-size:16px;">
+          ${esc(statusLabel || (isQuote ? 'Estimated Total' : 'Total'))}
+        </td>
+        <td style="padding:14px 18px;text-align:right;font-size:18px;font-weight:800;color:#38d2ed;white-space:nowrap;">
+          ${isQuote ? 'To Be Confirmed' : formatMoney(total)}
+        </td>
+      </tr>
+    </table>
   </div>`;
 }
 
@@ -142,13 +242,20 @@ async function sendBookingConfirmation(b) {
     bookingId: b.id,
     to: b.customer_email,
     emailType: 'confirmation',
-    subject: `Booking Confirmed (${b.booking_code}) — ${b.cleaning_date} at ${b.time_slot}`,
-    html: wrapHtml('Your cleaning is confirmed!', `
+    subject: `Official Invoice & Booking Confirmed (${b.booking_code}) — ${b.cleaning_date} at ${b.time_slot}`,
+    html: wrapHtml('Your Cleaning Is Confirmed — Official Paid Invoice', `
       <p>Hi <strong>${esc(b.customer_name)}</strong>,</p>
-      <p>Thank you for booking with BOVIC Premier Cleaning &amp; Property Solutions. Your payment is confirmed and your appointment is on the calendar.</p>
-      ${detailsTable(b)}
-      <p>We'll email you a reminder 24 hours and 2 hours before your appointment.</p>`),
-    textPreview: `Booking ${b.booking_code} confirmed for ${b.cleaning_date} ${b.time_slot}.`,
+      <p>Thank you for booking with <strong>BOVIC Premier Cleaning &amp; Property Solutions</strong>! Your payment has been received and your appointment is locked in on our calendar.</p>
+      ${invoiceBlock(b, {
+        statusLabel: 'Total Paid',
+        stampTop: '✓ PAID IN FULL',
+        stampSub: 'BOVIC PREMIER · VERIFIED',
+        stampColor: '#15803d',
+        stampBg: '#f0fdf4',
+        methodLabel: b.payment_method ? String(b.payment_method).toUpperCase() : 'Card / Online',
+      })}
+      <p>We'll email you friendly reminders <strong>24 hours</strong> and <strong>2 hours</strong> before your cleaning team arrives.</p>`),
+    textPreview: `Paid invoice & confirmation ${b.booking_code} for ${b.cleaning_date} ${b.time_slot}.`,
   });
 
   await sendEmail({
@@ -169,11 +276,18 @@ async function sendQuoteReceived(b) {
     bookingId: b.id,
     to: b.customer_email,
     emailType: 'quote_received',
-    subject: `We received your estimate request (${b.booking_code})`,
-    html: wrapHtml('Your free estimate request is in', `
+    subject: `Estimate Request Confirmed (${b.booking_code}) — BOVIC Premier`,
+    html: wrapHtml('Your Free Estimate Request Is Confirmed', `
       <p>Hi <strong>${esc(b.customer_name)}</strong>,</p>
-      <p>Thanks for reaching out! We've reserved your preferred time and will reply with your exact price, usually within one business day.</p>
-      ${detailsTable(b)}`),
+      <p>Thanks for reaching out to <strong>BOVIC Premier Cleaning &amp; Property Solutions</strong>! We've reserved your preferred time and will reply with your exact written quote shortly.</p>
+      ${invoiceBlock(b, {
+        statusLabel: 'Estimated Total',
+        stampTop: '★ QUOTE REQUESTED',
+        stampSub: 'BOVIC PREMIER · ATLANTA',
+        stampColor: '#0e7490',
+        stampBg: '#ecfeff',
+        methodLabel: 'Free Custom Quote',
+      })}`),
     textPreview: `Estimate request ${b.booking_code} received.`,
   });
   await sendEmail({
@@ -280,16 +394,23 @@ async function sendBookingReceived(b, payUrl, methodLabel) {
     bookingId: b.id,
     to: b.customer_email,
     emailType: 'booking_received',
-    subject: `Booking received (${b.booking_code}) — ${b.cleaning_date} at ${b.time_slot}`,
-    html: wrapHtml('We received your booking', `
+    subject: `Official Invoice & Booking Confirmation (${b.booking_code}) — ${b.cleaning_date} at ${b.time_slot}`,
+    html: wrapHtml('Booking Confirmed — Official Invoice', `
       <p>Hi <strong>${esc(b.customer_name)}</strong>,</p>
-      <p>Your time slot is reserved. ${payUrl
-        ? `Please complete your payment via <strong>${esc(methodLabel)}</strong> to confirm it.`
+      <p>Thank you for booking with <strong>BOVIC Premier Cleaning &amp; Property Solutions</strong>! Your appointment slot is reserved. ${payUrl
+        ? `Please complete your payment via <strong>${esc(methodLabel)}</strong> using the button below.`
         : `Payment method: <strong>${esc(methodLabel)}</strong>.`}</p>
-      ${detailsTable(b)}
+      ${invoiceBlock(b, {
+        statusLabel: payUrl ? 'Balance Due' : 'Total Due Upon Completion',
+        stampTop: payUrl ? '★ INVOICE ISSUED' : '★ BOOKING CONFIRMED',
+        stampSub: 'BOVIC PREMIER · ATLANTA',
+        stampColor: '#ec2088',
+        stampBg: '#fdf2f8',
+        methodLabel,
+      })}
       ${payUrl ? button(payUrl, `Pay ${formatMoney(b.price_cents)} with ${methodLabel}`) : ''}
-      <p>We'll send reminders 24 hours and 2 hours before your appointment.</p>`),
-    textPreview: `Booking ${b.booking_code} received (${methodLabel}).`,
+      <p>We'll send friendly reminders <strong>24 hours</strong> and <strong>2 hours</strong> before your appointment.</p>`),
+    textPreview: `Official invoice & booking ${b.booking_code} (${methodLabel}).`,
   });
   await sendEmail({
     bookingId: b.id,
@@ -370,8 +491,8 @@ async function sendNewsletterWelcome(email, { bookUrl, unsubscribeUrl }) {
     headers: listUnsubHeaders(unsubscribeUrl),
     html: wrapHtml('Thanks for subscribing!', `
       <p>Hi there,</p>
-      <p>Welcome to <strong>BOVIC Premier Cleaning &amp; Property Solutions</strong>! You're now on our list for seasonal offers, cleaning tips, and property care updates across North Atlanta.</p>
-      <p>Need a spotless home, office clean, or free interior/exterior painting estimate? Book online in under a minute:</p>
+      <p>Welcome to <strong>BOVIC Premier Cleaning &amp; Property Solutions</strong>! You're now on our list for seasonal offers, cleaning tips, and property care updates across Atlanta.</p>
+      <p>Need a spotless home, deep clean, Airbnb turnover, or office cleaning? Book online in under a minute:</p>
       ${button(bookUrl, 'Book a Service Online')}
       <p>Or call/text us anytime at <strong>678-799-4634</strong>.</p>
       ${unsubscribeNote(unsubscribeUrl)}`),

@@ -31,7 +31,7 @@ const DEMO_CHECKOUT_ALLOWED = String(process.env.ALLOW_DEMO_CHECKOUT || '').toLo
   || (IS_LOCAL_BASE && process.env.NODE_ENV !== 'production');
 
 // ============================================================
-// BUSINESS TIME ZONE HELPERS (all dates/times are North Atlanta local time)
+// BUSINESS TIME ZONE HELPERS (all dates/times are Atlanta local time)
 // ============================================================
 const BUSINESS_TZ = process.env.BUSINESS_TZ || 'America/New_York';
 
@@ -344,31 +344,31 @@ app.use((req, res, next) => {
 // ============================================================
 const DEFAULT_SITE = {
   company_name: 'BOVIC Premier Cleaning & Property Solutions',
-  tagline: 'Premier Cleaning & Painting in North Atlanta',
+  tagline: 'A Cleaner Home. A Brighter Life.',
   phone: '678-799-4634',
   booking_email: 'booking@boviccleaning.com',
   info_email: 'info@boviccleaning.com',
-  service_areas: 'Buckhead, Sandy Springs, Roswell & Alpharetta, GA',
+  service_areas: 'Peachtree City, Sharpsburg, Newnan, Fayetteville & nearby communities',
   hours: 'Mon - Sat : 8am to 6pm',
   copyright_text: '© 2026 BOVIC Premier Cleaning & Property Solutions. All Rights Reserved.',
-  footer_about: 'BOVIC Premier Cleaning & Property Solutions provides insured home, deep, move-in/move-out, Airbnb & office cleaning plus interior & exterior painting across Buckhead, Sandy Springs, Roswell, and Alpharetta, GA.',
+  footer_about: 'BOVIC Premier Cleaning & Property Solutions provides licensed, bonded & insured residential, deep, move-in/move-out, Airbnb, office, post-construction, and window & carpet cleaning across Peachtree City, Sharpsburg, Newnan, Fayetteville & nearby Atlanta communities.',
   social: { facebook: '', instagram: '', twitter: '', linkedin: '', pinterest: '', tiktok: '', youtube: '', google_business: '' },
   hero: {
-    eyebrow: 'Cleaning & Painting · Buckhead to Alpharetta',
-    title_1: 'Spotless Homes.',
-    title_highlight: 'Crisp Finishes.',
-    subtitle: 'BOVIC Premier Cleaning & Property Solutions delivers detailed home & office cleaning and crisp interior & exterior painting across North Atlanta.',
+    eyebrow: 'Premier House Cleaning · Atlanta',
+    title_1: 'A Cleaner Home.',
+    title_highlight: 'A Brighter Life.',
+    subtitle: 'BOVIC Premier Cleaning & Property Solutions delivers detailed, eco-friendly home & commercial cleaning across Peachtree City, Sharpsburg, Newnan, Fayetteville & nearby communities.',
     cta_text: 'Book Online Now',
   },
   about: {
     tagline: 'About Us',
     title: 'Focused by Care, Crafted for Perfection',
-    text: 'At BOVIC Premier Cleaning & Property Solutions we care for North Atlanta homes and workplaces inside and out. From deep cleaning and recurring upkeep to crisp interior and exterior painting, our insured team combines careful prep, safe products, and dependable results.',
+    text: 'At BOVIC Premier Cleaning & Property Solutions we care for Atlanta homes and workplaces with licensed, bonded, and insured pros. From recurring residential upkeep and deep cleans to move-in/move-out, Airbnb turnovers, and post-construction cleaning, our team brings eco-friendly products, full equipment, and a 100% satisfaction guarantee.',
     experience_years: '4',
     active_staff: '25',
   },
   policies: {
-    privacy_intro: 'BOVIC Premier Cleaning & Property Solutions respects your privacy. This Privacy Policy explains what information we collect when you request a cleaning or painting estimate, book online, or communicate with our North Atlanta team.',
+    privacy_intro: 'BOVIC Premier Cleaning & Property Solutions respects your privacy. This Privacy Policy explains what information we collect when you request a quote, book online, or communicate with our Atlanta team.',
     privacy_collection: 'We collect only the information needed to schedule and deliver your cleaning: your name, phone number, email address, property street address, service area, entry/gate instructions, and booking preferences. Card payments are processed securely by Stripe or PayPal — we never store raw credit card numbers on our servers.',
     privacy_photos: 'Our cleaners may take brief before-and-after photos strictly for quality assurance, before/after verification reports, and documenting pre-existing wear or damage. Photos are stored privately for operational review and are never posted publicly or on social media without your explicit permission.',
     privacy_security: 'Access to client booking details and entry codes is restricted to authorized Bovic Premier administrators and the cleaner assigned to your appointment. You may request an export, correction, or deletion of your contact records anytime by emailing info@boviccleaning.com or calling 678-799-4634.',
@@ -379,14 +379,14 @@ const DEFAULT_SITE = {
     terms_exclusions: 'For team safety and regulatory compliance, cleaners do NOT handle biohazards (blood, bodily fluids, human/pet waste, litter boxes), mold/asbestos remediation, pest infestations, exterior upper-story windows, moving furniture over 30 lbs, climbing ladders higher than a 2-step stool, or dishwashing/heavy clutter organizing unless explicitly agreed.',
     terms_risks: 'Cleaning Risk & Liability Disclosure: (1) Pre-existing Wear & Fragile Surfaces — we are not liable for pre-existing scratches, unsealed marble/granite etching, loose grout/tiles, brittle blinds, unstable shelves, or worn paint/wallpaper. (2) Valuables & Electronics — please secure cash, jewelry, heirlooms, fragile collectibles, firearms, and delicate electronics before arrival. (3) Pets & Home Access — pets anxious around vacuums or new people must be crated or secured; please share accurate alarm/gate codes. (4) Surface & Chemical Compatibility — notify us of specialty finishes or custom cleaners you prefer us to use. (5) Damage Claims — any accidental breakage must be reported within 48 hours; maximum liability is limited to repair/replacement value up to $1,000 or 2x the cleaning fee (whichever is greater) unless covered by general liability insurance.',
   },
-  logo_version: 3,
+  logo_version: 5,
   plugins: {
     black_november: {
       enabled: true,
       mode: 'auto',
       badge: 'BLACK NOVEMBER SALE',
       title: '20% OFF Deep Clean & Move-In / Move-Out Cleanings',
-      subtitle: 'Limited-time November savings across Buckhead, Sandy Springs, Roswell & Alpharetta.',
+      subtitle: 'Limited-time November savings across Peachtree City, Sharpsburg, Newnan & Fayetteville.',
       promo_code: 'BLACKNOV20',
       discount_percent: 20,
       cta_text: 'Claim 20% Off',
@@ -408,10 +408,10 @@ const DEFAULT_SITE = {
     },
   },
   seo: {
-    default_title: 'BOVIC Premier Cleaning & Property Solutions | Cleaning & House Painters in North Atlanta',
+    default_title: 'BOVIC Premier Cleaning & Property Solutions | Premier House Cleaning in Atlanta',
     site_title_suffix: 'BOVIC Premier Cleaning & Property Solutions',
-    meta_description: 'BOVIC Premier Cleaning & Property Solutions provides insured home & office cleaning, deep cleans, move-in/move-out cleaning, and interior & exterior painting across Buckhead, Sandy Springs, Roswell & Alpharetta, GA.',
-    meta_keywords: 'house painters Alpharetta, interior painting Sandy Springs, exterior painting Roswell, painters Buckhead Atlanta, residential painting North Atlanta, house cleaning Atlanta, Buckhead maid service, Sandy Springs deep cleaning, Roswell move out cleaning, Alpharetta commercial cleaning',
+    meta_description: 'BOVIC Premier Cleaning & Property Solutions provides licensed, bonded & insured residential, deep, move-in/move-out, Airbnb, office & post-construction cleaning across Peachtree City, Sharpsburg, Newnan, Fayetteville & nearby Atlanta communities.',
+    meta_keywords: 'house cleaning Peachtree City, Sharpsburg cleaning service, Newnan maid service, Fayetteville deep cleaning, Atlanta residential cleaning, move out cleaning Peachtree City, Airbnb turnover Newnan, commercial office cleaning Fayetteville, post construction cleaning Atlanta',
     canonical_base: 'https://boviccleaning.com',
     og_image: 'assets/images/backgrounds/slider-1-1.jpg',
     robots_index: true,
@@ -555,7 +555,7 @@ const DEFAULT_PAYMENTS = {
   paypal_enabled: false,
   paypal_link: '',
   paypal_item_links: {},
-  pay_later_enabled: false,
+  pay_later_enabled: true,
   pay_later_label: 'Pay after cleaning (cash, Zelle, or card on site)',
 };
 
@@ -1255,7 +1255,7 @@ app.post('/api/bookings/checkout', async (req, res) => {
         service_key, size_key, frequency_key, quote_required, payment_method, payment_status, booking_status,
         promo_code, discount_cents)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?)`,
-      code, name, email, phone, address, String(b.service_area || 'Buckhead').slice(0, 80),
+      code, name, email, phone, address, String(b.service_area || 'Peachtree City').slice(0, 80),
       labels.service, labels.size, labels.freq, date, slot, finalPrice, fullNote.slice(0, 1000),
       b.service_key, sizeKey, freqKey, isQuote ? 1 : 0, method === 'quote' ? '' : method,
       method === 'later' ? 'confirmed' : 'pending',
@@ -1794,7 +1794,7 @@ app.post('/api/admin/users', authRequired(STAFF_ROLES), async (req, res) => {
   try {
     const info = await db.run('INSERT INTO users (name, email, password_hash, role, phone, service_areas, must_change_password) VALUES (?, ?, ?, ?, ?, ?, 1)',
       String(name).trim(), cleanEmail, bcrypt.hashSync(String(password), 12), role,
-      String(phone || '').trim(), String(service_areas || 'Buckhead, Sandy Springs, Roswell, Alpharetta').trim());
+      String(phone || '').trim(), String(service_areas || 'Peachtree City, Sharpsburg, Newnan, Fayetteville').trim());
     auditLog(req, req.user, 'user_created', cleanEmail, `Role: ${role}`);
     res.status(201).json({ id: info.lastInsertRowid, success: true });
   } catch (err) {
@@ -2242,7 +2242,7 @@ function apptTime(dateStr, slot) {
   const min = m ? Number(m[2]) : 0;
   if (m && m[3].toUpperCase() === 'PM' && hr < 12) hr += 12;
   if (m && m[3].toUpperCase() === 'AM' && hr === 12) hr = 0;
-  // Slots are North Atlanta wall-clock times, regardless of the server's own time zone
+  // Slots are Atlanta wall-clock times, regardless of the server's own time zone
   return zonedToEpoch(dateStr, hr, min);
 }
 
@@ -2379,10 +2379,39 @@ async function migrateRebrandPropertySolutions() {
   console.log('[Migration] Rebranded saved site settings & reset logo_main to BOVIC Premier Cleaning & Property Solutions');
 }
 
+async function migrateCleaningOnlyAndSouthAtlanta() {
+  if (SETTINGS_CACHE.get('rebrand_cleaning_south_atlanta_v3')) return;
+  await deleteSetting('logo_main');
+  const customFile = path.join(CUSTOM_LOGOS_DIR, 'main.png');
+  try { if (fs.existsSync(customFile)) fs.unlinkSync(customFile); } catch {}
+  const cur = getSite();
+  cur.tagline = DEFAULT_SITE.tagline;
+  cur.service_areas = DEFAULT_SITE.service_areas;
+  cur.footer_about = DEFAULT_SITE.footer_about;
+  cur.hero = { ...cur.hero, eyebrow: DEFAULT_SITE.hero.eyebrow, title_1: DEFAULT_SITE.hero.title_1, title_highlight: DEFAULT_SITE.hero.title_highlight, subtitle: DEFAULT_SITE.hero.subtitle };
+  cur.about = { ...cur.about, text: DEFAULT_SITE.about.text };
+  cur.policies = { ...cur.policies, privacy_intro: DEFAULT_SITE.policies.privacy_intro };
+  cur.seo = {
+    ...cur.seo,
+    default_title: DEFAULT_SITE.seo.default_title,
+    meta_description: DEFAULT_SITE.seo.meta_description,
+    meta_keywords: DEFAULT_SITE.seo.meta_keywords,
+  };
+  cur.logo_version = Date.now();
+  await setSetting('site', cur);
+  const curPay = getPayments();
+  if (!availableMethods(curPay).methods.length) {
+    await setSetting('payments', { ...curPay, pay_later_enabled: true });
+  }
+  await setSetting('rebrand_cleaning_south_atlanta_v3', '1');
+  console.log('[Migration] Updated saved site settings to cleaning-only + Peachtree City/Sharpsburg/Newnan/Fayetteville & official circular logo');
+}
+
 async function startServer() {
   await db.init();
   await loadSettingsCache();
   await migrateRebrandPropertySolutions();
+  await migrateCleaningOnlyAndSouthAtlanta();
   JWT_SECRET = await resolveJwtSecret();
   refreshStripeRuntime();
   await catalog.init();

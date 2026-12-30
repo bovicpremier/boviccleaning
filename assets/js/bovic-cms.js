@@ -325,7 +325,7 @@
         enabled: true,
         badge: 'BLACK NOVEMBER SALE',
         title: '20% OFF Deep Clean & Move-In / Move-Out Cleanings',
-        subtitle: 'Limited-time November savings across Buckhead, Sandy Springs, Roswell & Alpharetta.',
+        subtitle: 'Limited-time November savings across Peachtree City, Sharpsburg, Newnan & Fayetteville.',
         promo_code: 'BLACKNOV20',
         discount_percent: 20,
         cta_text: 'Claim 20% Off',
@@ -349,11 +349,11 @@
     return {
       site: {
         company_name: 'BOVIC Premier Cleaning & Property Solutions',
-        tagline: 'Premier Cleaning & Painting in North Atlanta',
+        tagline: 'A Cleaner Home. A Brighter Life.',
         phone: '678-799-4634',
         booking_email: 'booking@boviccleaning.com',
         info_email: 'info@boviccleaning.com',
-        service_areas: 'Buckhead, Sandy Springs, Roswell & Alpharetta, GA',
+        service_areas: 'Peachtree City, Sharpsburg, Newnan, Fayetteville & nearby communities',
         social: {},
       },
       catalog: null,
@@ -369,13 +369,21 @@
       const s = data.site;
       const cat = data.catalog;
 
-      // 1. Update logos with cache-busting version
-      if (s.logo_version) {
-        document.querySelectorAll('img[src*="assets/images/resources/bovic-logo"]').forEach(img => {
+      // 1. Update logos with cache-busting version + crisp horizontal brand lockup
+      document.querySelectorAll('img[src*="assets/images/resources/bovic-logo"]').forEach(img => {
+        if (s.logo_version) {
           const base = img.getAttribute('src').split('?')[0];
           img.setAttribute('src', `${base}?v=${s.logo_version}`);
-        });
-      }
+        }
+        const link = img.closest('a');
+        if (link && !link.classList.contains('bovic-brand-lockup') && !img.closest('#bovic-install-bar')) {
+          link.classList.add('bovic-brand-lockup');
+          const txt = document.createElement('span');
+          txt.className = 'bovic-brand-text';
+          txt.innerHTML = '<span class="bovic-brand-top"><span class="bovic-w">BOVIC</span> <span class="bovic-p">PREMIER</span></span><span class="bovic-brand-sub">Cleaning &amp; Property Solutions</span>';
+          link.appendChild(txt);
+        }
+      });
 
       // 2. Phone numbers & tel: links
       if (s.phone) {
@@ -972,19 +980,19 @@
           setMeta('name', 'google-site-verification', mkt.search_console_token);
         }
 
-        // Structured Data (CleaningService + HousePainter LocalBusiness JSON-LD)
+        // Structured Data (CleaningService LocalBusiness JSON-LD)
         const baseForSchema = (seo.canonical_base || location.origin).replace(/\/+$/, '');
         const sameAs = Object.values(s.social || {}).filter(u => /^https?:\/\//i.test(u));
         const schema = {
           '@context': 'https://schema.org',
-          '@type': ['HomeAndConstructionBusiness', 'CleaningService', 'HousePainter'],
+          '@type': ['LocalBusiness', 'CleaningService'],
           name: s.company_name || 'BOVIC Premier Cleaning & Property Solutions',
           url: baseForSchema,
           telephone: s.phone || '678-799-4634',
           email: s.booking_email || 'booking@boviccleaning.com',
           priceRange: seo.schema_price_range || '$$',
           description: seo.meta_description || s.tagline || '',
-          areaServed: String(s.service_areas || 'Buckhead, Sandy Springs, Roswell, Alpharetta, GA')
+          areaServed: String(s.service_areas || 'Peachtree City, Sharpsburg, Newnan, Fayetteville, Atlanta, GA')
             .split(/[,&]+/)
             .map(x => x.trim())
             .filter(Boolean)

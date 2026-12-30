@@ -55,7 +55,7 @@
         <i class="fas fa-times-circle fa-3x text-warning mb-3"></i>
         <h3>Checkout Cancelled</h3>
         <p class="text-muted">No payment was charged. You can choose another date or try again anytime.</p>
-        <a href="book.html" class="btn-pay mt-2" style="max-width:280px;">Return to Calendar</a>
+        <a href="/book" class="btn-pay mt-2" style="max-width:280px;">Return to Calendar</a>
       </div>`;
       return true;
     }
@@ -100,7 +100,7 @@
       box.innerHTML = `<div class="status-banner">
         <i class="fas fa-check-circle fa-4x mb-3" style="color:var(--green);"></i>
         <h2 class="fw-bold">Booking Confirmed!</h2>
-        <p class="text-muted">We emailed your receipt to <strong>${esc(b.customer_email)}</strong> and scheduled automated 24-hour &amp; 2-hour reminders.</p>
+        <p class="text-muted">We emailed your official stamped invoice &amp; receipt to <strong>${esc(b.customer_email)}</strong> and scheduled automated 24-hour &amp; 2-hour reminders.</p>
         <div class="text-start bg-light rounded-3 p-3 my-3 small">
           <div><strong>Booking Code:</strong> ${esc(b.booking_code)}</div>
           <div><strong>Service:</strong> ${esc(b.service_type)} (${esc(b.home_size)} &middot; ${esc(b.frequency)})</div>
@@ -109,12 +109,12 @@
           <div><strong>Total Paid:</strong> $${(b.price_cents / 100).toFixed(2)}</div>
         </div>
         <div class="d-flex justify-content-center gap-2 flex-wrap">
-          <a href="index.html" class="btn btn-dark rounded-pill px-4">Back to Website</a>
-          <a href="book.html" class="btn btn-outline-dark rounded-pill px-4">Book Another Cleaning</a>
+          <a href="/" class="btn btn-dark rounded-pill px-4">Back to Website</a>
+          <a href="/book" class="btn btn-outline-dark rounded-pill px-4">Book Another Cleaning</a>
         </div>
       </div>`;
     } catch (err) {
-      box.innerHTML = `<div class="status-banner"><h3 class="text-danger">Error</h3><p>${esc(err.message)}</p><a href="book.html" class="btn btn-dark">Try Again</a></div>`;
+      box.innerHTML = `<div class="status-banner"><h3 class="text-danger">Error</h3><p>${esc(err.message)}</p><a href="/book" class="btn btn-dark">Try Again</a></div>`;
     }
   }
 

@@ -103,7 +103,7 @@ async function init() {
         password_hash TEXT NOT NULL,
         role TEXT NOT NULL CHECK(role IN ('super_admin', 'admin', 'worker')),
         phone TEXT DEFAULT '',
-        service_areas TEXT DEFAULT 'Buckhead, Sandy Springs, Roswell, Alpharetta',
+        service_areas TEXT DEFAULT 'Peachtree City, Sharpsburg, Newnan, Fayetteville',
         active INTEGER NOT NULL DEFAULT 1,
         created_at TEXT NOT NULL DEFAULT (datetime('now'))
       );
@@ -242,11 +242,11 @@ async function init() {
         INSERT OR IGNORE INTO users (name, email, password_hash, role, phone, service_areas, must_change_password)
         VALUES (?, ?, ?, ?, ?, ?, 1)
       `;
-      await run(insertSql, 'Bovic Super Admin', 'superadmin@boviccleaning.com', bcrypt.hashSync(creds.super, 12), 'super_admin', '678-799-4634', 'Buckhead, Sandy Springs, Roswell, Alpharetta');
-      await run(insertSql, 'Operations Admin', 'admin@boviccleaning.com', bcrypt.hashSync(creds.admin, 12), 'admin', '678-799-4634', 'Buckhead, Sandy Springs, Roswell, Alpharetta');
-      await run(insertSql, 'Maya Carter', 'maya@boviccleaning.com', bcrypt.hashSync(creds.maya, 12), 'worker', '678-799-4634', 'Buckhead, Sandy Springs');
-      await run(insertSql, 'David Brooks', 'david@boviccleaning.com', bcrypt.hashSync(creds.david, 12), 'worker', '678-799-4634', 'Roswell, Alpharetta');
-      await run(insertSql, 'Sofia Morales', 'sofia@boviccleaning.com', bcrypt.hashSync(creds.sofia, 12), 'worker', '678-799-4634', 'Buckhead, Sandy Springs, Roswell, Alpharetta');
+      await run(insertSql, 'Bovic Super Admin', 'superadmin@boviccleaning.com', bcrypt.hashSync(creds.super, 12), 'super_admin', '678-799-4634', 'Peachtree City, Sharpsburg, Newnan, Fayetteville');
+      await run(insertSql, 'Operations Admin', 'admin@boviccleaning.com', bcrypt.hashSync(creds.admin, 12), 'admin', '678-799-4634', 'Peachtree City, Sharpsburg, Newnan, Fayetteville');
+      await run(insertSql, 'Maya Carter', 'maya@boviccleaning.com', bcrypt.hashSync(creds.maya, 12), 'worker', '678-799-4634', 'Peachtree City, Sharpsburg');
+      await run(insertSql, 'David Brooks', 'david@boviccleaning.com', bcrypt.hashSync(creds.david, 12), 'worker', '678-799-4634', 'Newnan, Fayetteville');
+      await run(insertSql, 'Sofia Morales', 'sofia@boviccleaning.com', bcrypt.hashSync(creds.sofia, 12), 'worker', '678-799-4634', 'Peachtree City, Sharpsburg, Newnan, Fayetteville');
 
       if (!isTurso && !envSuperPass) {
         const credPath = path.join(dataDir, 'INITIAL_CREDENTIALS.txt');

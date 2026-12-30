@@ -559,6 +559,26 @@ const DEFAULT_PAYMENTS = {
   pay_later_label: 'Pay after cleaning (cash, Zelle, or card on site)',
 };
 
+const DEFAULT_CALENDAR = {
+  closed_weekdays: [0], // 0=Sun, 1=Mon, ..., 6=Sat
+  bookings_paused: false,
+  pause_message: 'Online booking is temporarily paused. Please call or text (678) 799-4634 to schedule.',
+  auto_assign_workers: false,
+};
+
+function getCalendarSettings() {
+  const saved = getSetting('calendar_settings', DEFAULT_CALENDAR);
+  const days = Array.isArray(saved.closed_weekdays)
+    ? [...new Set(saved.closed_weekdays.map(Number).filter(n => Number.isInteger(n) && n >= 0 && n <= 6))]
+    : [0];
+  return {
+    closed_weekdays: days,
+    bookings_paused: Boolean(saved.bookings_paused),
+    pause_message: String(saved.pause_message || DEFAULT_CALENDAR.pause_message).slice(0, 240),
+    auto_assign_workers: Boolean(saved.auto_assign_workers),
+  };
+}
+
 function getSetting(key, fallback) {
   const rawVal = SETTINGS_CACHE.get(key);
   if (rawVal === undefined) return fallback;
@@ -678,6 +698,7 @@ async function markPaid(booking, method, reference) {
     });
   }
   await mailer.sendBookingConfirmation(updated);
+  if (updated.booking_status !== 'cancelled') await autoAssignWorkerIfEnabled(updated);
   return updated;
 }
 
@@ -792,7 +813,7 @@ app.get('/robots.txt', (req, res) => {
     demoPages = fs.readdirSync(path.resolve(__dirname, '..')).filter(f => DEMO_PAGE_RE.test(f)).sort();
   } catch {}
   const lines = allowIndex
-    ? ['User-agent: *', 'Allow: /', 'Disallow: /admin', 'Disallow: /admin.html', 'Disallow: /backend/', 'Disallow: /deploy/', 'Disallow: /api/',
+    ? ['User-agent: *', 'Allow: /', 'Disallow: /admin', 'Disallow: /admin.html', 'Disallow: /worker', 'Disallow: /backend/', 'Disallow: /deploy/', 'Disallow: /api/',
       ...demoPages.map(f => `Disallow: /${f}`), `Sitemap: ${baseUrl}/sitemap.xml`]
     : ['User-agent: *', 'Disallow: /'];
   res.type('text/plain').send(lines.join('\n') + '\n');
@@ -917,7 +938,11 @@ app.use('/assets', express.static(path.resolve(__dirname, '..', 'assets'), {
   maxAge: '7d',
   etag: true,
 }));
-// Clean extensionless page routes (/services, /book, /pricing, /about, /contact, /admin, etc.)
+// Clean extensionless page routes (/services, /book, /pricing, /about, /contact, /admin, /worker, etc.)
+app.get('/worker', (req, res) => {
+  res.setHeader('Cache-Control', 'no-cache');
+  res.sendFile(path.join(SITE_ROOT, 'admin.html'));
+});
 app.get(/^\/([a-z0-9-]+)$/i, (req, res, next) => {
   const filePath = path.join(SITE_ROOT, `${req.params[0]}.html`);
   if (!fs.existsSync(filePath)) return next();
@@ -1129,6 +1154,7 @@ app.get('/api/public/config', (req, res) => {
     paymentMethods: methods,
     demoMode: demo,
     activePromo: resolveActivePromo(site),
+    calendarSettings: getCalendarSettings(),
     today: businessToday(),
     timeZone: BUSINESS_TZ,
   });
@@ -1177,7 +1203,7 @@ app.get('/api/availability', async (req, res) => {
   }
   const closedSlots = {};
   if (today.startsWith(month)) closedSlots[today] = closedSlotsFor(today);
-  res.json({ month, today, timeSlots: TIME_SLOTS, maxPerSlot: MAX_BOOKINGS_PER_SLOT, blockedDates: blocked, bookedSlots, closedSlots });
+  res.json({ month, today, timeSlots: TIME_SLOTS, maxPerSlot: MAX_BOOKINGS_PER_SLOT, blockedDates: blocked, bookedSlots, closedSlots, calendarSettings: getCalendarSettings() });
 });
 
 const MAX_OPEN_BOOKINGS_PER_EMAIL = 3;
@@ -1200,10 +1226,16 @@ app.post('/api/bookings/checkout', async (req, res) => {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: 'Please enter a valid email address.' });
     if (phone.replace(/\D/g, '').length < 7) return res.status(400).json({ error: 'Please enter a valid phone number.' });
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !TIME_SLOTS.includes(slot)) return res.status(400).json({ error: 'Please pick a date and time slot on the calendar.' });
+    const calCfg = getCalendarSettings();
+    if (calCfg.bookings_paused) {
+      return res.status(503).json({ error: calCfg.pause_message });
+    }
     if (date < businessToday()) return res.status(400).json({ error: 'That date has already passed.' });
     const [yy, mm, dd] = date.split('-').map(Number);
-    if (new Date(Date.UTC(yy, mm - 1, dd)).getUTCDay() === 0) {
-      return res.status(400).json({ error: 'We are closed on Sundays. Please select Monday through Saturday.' });
+    const dow = new Date(Date.UTC(yy, mm - 1, dd)).getUTCDay();
+    if (calCfg.closed_weekdays.includes(dow)) {
+      const dayNames = ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays'];
+      return res.status(400).json({ error: `We are closed on ${dayNames[dow]}. Please select an open day.` });
     }
     if (closedSlotsFor(date).includes(slot)) return res.status(400).json({ error: 'That arrival window has already passed or is too soon — please pick a later time.' });
 
@@ -1270,6 +1302,7 @@ app.post('/api/bookings/checkout', async (req, res) => {
 
     if (isQuote) {
       await mailer.sendQuoteReceived(booking);
+      await autoAssignWorkerIfEnabled(booking);
       return res.json({ mode: 'quote', bookingCode: code });
     }
 
@@ -1325,6 +1358,7 @@ app.post('/api/bookings/checkout', async (req, res) => {
 
     if (method === 'later') {
       await mailer.sendBookingReceived(booking, null, getPayments().pay_later_label);
+      await autoAssignWorkerIfEnabled(booking);
       return res.json({ mode: 'later', bookingCode: code, amount: (finalPrice / 100).toFixed(2) });
     }
 
@@ -1572,9 +1606,14 @@ app.patch('/api/admin/bookings/:id/status', authRequired(), async (req, res) => 
   if (status === b.booking_status) return res.json({ success: true, booking: b });
   await db.run('UPDATE bookings SET booking_status = ?, completed_at = ? WHERE id = ?',
     status, status === 'completed' ? new Date().toISOString() : '', b.id);
+  const updated = await getBooking(b.id);
   await postMessage({ threadType: 'booking', bookingId: b.id, sender: req.user, body: `Status changed to “${status.replace('_', ' ')}”.` });
   auditLog(req, req.user, 'booking_status_changed', b.booking_code, status);
-  res.json({ success: true, booking: await getBooking(b.id) });
+  if (status === 'completed') {
+    mailer.sendJobCompletedAdmin(updated, req.user).catch(e => console.error('[Job Completed Admin Email]', e.message));
+    mailer.sendJobCompletedCustomer(updated).catch(e => console.error('[Job Completed Client Email]', e.message));
+  }
+  res.json({ success: true, booking: updated });
 });
 
 app.patch('/api/admin/bookings/:id/price', authRequired(STAFF_ROLES), async (req, res) => {
@@ -1851,19 +1890,92 @@ app.delete('/api/admin/users/:id', authRequired(['super_admin']), async (req, re
 });
 
 // ============================================================
-// CALENDAR BLOCKS, EMAIL LOGS, PAYMENT SETTINGS, SECURITY & AUDIT
+// CALENDAR CONTROLS, BLOCKS, AUTO-DISPATCH, EMAIL LOGS, SECURITY & AUDIT
 // ============================================================
+async function autoAssignWorkerIfEnabled(booking) {
+  try {
+    if (!booking || booking.assigned_worker_id || !getCalendarSettings().auto_assign_workers) return null;
+    const workers = await db.all("SELECT * FROM users WHERE role = 'worker' AND active = 1 ORDER BY id");
+    if (!workers.length) return null;
+    const busyRows = await db.all(
+      `SELECT assigned_worker_id FROM bookings WHERE cleaning_date = ? AND time_slot = ? AND assigned_worker_id IS NOT NULL AND ${ACTIVE_BOOKING_SQL}`,
+      booking.cleaning_date, booking.time_slot
+    );
+    const busy = new Set(busyRows.map(r => r.assigned_worker_id));
+    const loadRows = await db.all(
+      `SELECT assigned_worker_id, COUNT(*) AS c FROM bookings WHERE cleaning_date >= ? AND assigned_worker_id IS NOT NULL AND booking_status NOT IN ('cancelled','completed') GROUP BY assigned_worker_id`,
+      businessToday()
+    );
+    const loadMap = new Map(loadRows.map(r => [r.assigned_worker_id, Number(r.c)]));
+    const areaLower = String(booking.service_area || '').toLowerCase();
+    const available = workers.filter(w => !busy.has(w.id));
+    if (!available.length) return null;
+    available.sort((a, b) => {
+      const aMatch = String(a.service_areas || '').toLowerCase().includes(areaLower) ? 0 : 1;
+      const bMatch = String(b.service_areas || '').toLowerCase().includes(areaLower) ? 0 : 1;
+      if (aMatch !== bMatch) return aMatch - bMatch;
+      return (loadMap.get(a.id) || 0) - (loadMap.get(b.id) || 0);
+    });
+    const chosen = available[0];
+    await db.run(
+      `UPDATE bookings SET assigned_worker_id = ?, booking_status = CASE WHEN booking_status IN ('pending','confirmed') THEN 'assigned' ELSE booking_status END WHERE id = ?`,
+      chosen.id, booking.id
+    );
+    const updated = await getBooking(booking.id);
+    await mailer.sendWorkerAssignment(updated, chosen);
+    console.log(`[Auto-Assign] Assigned ${chosen.name} (${chosen.email}) to ${booking.booking_code}`);
+    return chosen;
+  } catch (err) {
+    console.error('[Auto-Assign Error]', err.message);
+    return null;
+  }
+}
+
+app.get('/api/admin/calendar-settings', authRequired(STAFF_ROLES), (req, res) => {
+  res.json({ calendarSettings: getCalendarSettings() });
+});
+
+app.put('/api/admin/calendar-settings', authRequired(STAFF_ROLES), async (req, res) => {
+  const inp = req.body || {};
+  const cur = getCalendarSettings();
+  const next = {
+    closed_weekdays: Array.isArray(inp.closed_weekdays)
+      ? [...new Set(inp.closed_weekdays.map(Number).filter(n => Number.isInteger(n) && n >= 0 && n <= 6))]
+      : cur.closed_weekdays,
+    bookings_paused: inp.bookings_paused !== undefined ? Boolean(inp.bookings_paused) : cur.bookings_paused,
+    pause_message: inp.pause_message !== undefined
+      ? String(inp.pause_message || DEFAULT_CALENDAR.pause_message).trim().slice(0, 240)
+      : cur.pause_message,
+    auto_assign_workers: inp.auto_assign_workers !== undefined ? Boolean(inp.auto_assign_workers) : cur.auto_assign_workers,
+  };
+  await setSetting('calendar_settings', next);
+  auditLog(req, req.user, 'calendar_settings_updated', 'calendar', JSON.stringify(next));
+  res.json({ success: true, calendarSettings: next });
+});
+
 app.get('/api/admin/blocked-dates', authRequired(STAFF_ROLES), async (req, res) => {
   res.json({ blockedDates: await db.all('SELECT * FROM blocked_dates ORDER BY date') });
 });
 app.post('/api/admin/blocked-dates', authRequired(STAFF_ROLES), async (req, res) => {
-  const { date, reason } = req.body || {};
-  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return res.status(400).json({ error: 'Valid date required' });
-  try {
-    await db.run('INSERT INTO blocked_dates (date, reason, created_by) VALUES (?, ?, ?)', date, String(reason || 'Unavailable').trim(), req.user.id);
-    auditLog(req, req.user, 'date_blocked', date, reason);
-    res.status(201).json({ success: true });
-  } catch { res.status(409).json({ error: 'That date is already blocked' }); }
+  const { date, end_date, reason } = req.body || {};
+  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return res.status(400).json({ error: 'Valid start date required' });
+  const end = end_date && /^\d{4}-\d{2}-\d{2}$/.test(end_date) && end_date >= date ? end_date : date;
+  const startDt = new Date(date + 'T12:00:00Z');
+  const endDt = new Date(end + 'T12:00:00Z');
+  const dayCount = Math.round((endDt - startDt) / 86400000) + 1;
+  if (dayCount > 90) return res.status(400).json({ error: 'You can block at most 90 days at once' });
+  const cleanReason = String(reason || 'Closed / Unavailable').trim().slice(0, 120);
+  let added = 0;
+  for (let i = 0; i < dayCount; i++) {
+    const dStr = new Date(startDt.getTime() + i * 86400000).toISOString().slice(0, 10);
+    try {
+      await db.run('INSERT INTO blocked_dates (date, reason, created_by) VALUES (?, ?, ?)', dStr, cleanReason, req.user.id);
+      added++;
+    } catch { /* already blocked */ }
+  }
+  if (!added) return res.status(409).json({ error: 'Selected date(s) are already blocked' });
+  auditLog(req, req.user, 'date_blocked', end === date ? date : `${date}..${end}`, `${cleanReason} (${added} day(s))`);
+  res.status(201).json({ success: true, added });
 });
 app.delete('/api/admin/blocked-dates/:id', authRequired(STAFF_ROLES), async (req, res) => {
   await db.run('DELETE FROM blocked_dates WHERE id = ?', Number(req.params.id));

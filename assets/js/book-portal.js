@@ -14,6 +14,7 @@
     activePromo: null,
     calDate: (() => { const d = new Date(); d.setDate(1); return d; })(),
     today: '',
+    calendarSettings: { closed_weekdays: [0], bookings_paused: false, pause_message: '' },
     availability: { blockedDates: [], bookedSlots: {}, closedSlots: {}, timeSlots: ['08:00 AM', '10:30 AM', '01:00 PM', '03:30 PM'], maxPerSlot: 2 }
   };
 
@@ -338,20 +339,42 @@
     grid.innerHTML = '';
     for (let i = 0; i < firstDow; i++) grid.appendChild(document.createElement('div'));
 
+    const closedWeekdays = new Set(
+      ((state.availability.calendarSettings && state.availability.calendarSettings.closed_weekdays) ||
+       (state.calendarSettings && state.calendarSettings.closed_weekdays) || [0]).map(Number)
+    );
+    const dayNames = ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays'];
+    const calCfg = state.availability.calendarSettings || state.calendarSettings || {};
+    if (calCfg.bookings_paused) {
+      const box = document.getElementById('status-view');
+      const view = document.getElementById('booking-view');
+      if (box && view) {
+        view.style.display = 'none';
+        box.style.display = 'block';
+        box.innerHTML = `<div class="status-banner">
+          <i class="fas fa-calendar-times fa-3x mb-3" style="color:var(--green);"></i>
+          <h3 class="fw-bold">Online Booking Temporarily Paused</h3>
+          <p class="text-muted">${esc(calCfg.pause_message || 'Online booking is temporarily closed. Please call or text (678) 799-4634 to schedule.')}</p>
+          <a href="tel:+16787994634" class="btn-pay mt-2" style="max-width:280px;"><i class="fas fa-phone-alt"></i> Call (678) 799-4634</a>
+        </div>`;
+      }
+      return;
+    }
+
     for (let d = 1; d <= daysInMonth; d++) {
       const iso = `${ym}-${String(d).padStart(2, '0')}`;
       const dow = new Date(y, m, d).getDay();
-      const isSunday = dow === 0;
+      const isClosedDay = closedWeekdays.has(dow);
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'cal-day' + (state.date === iso ? ' selected' : '') + (isSunday ? ' cal-sunday' : '');
+      btn.className = 'cal-day' + (state.date === iso ? ' selected' : '') + (isClosedDay ? ' cal-sunday' : '');
       btn.textContent = d;
 
       const slotsForDay = state.availability.bookedSlots[iso] || {};
       const allFull = state.availability.timeSlots.every(s => (slotsForDay[s] || 0) >= state.availability.maxPerSlot || closedFor(iso).includes(s));
-      if (isSunday || iso < todayStr || blockedSet.has(iso) || allFull) {
+      if (isClosedDay || iso < todayStr || blockedSet.has(iso) || allFull) {
         btn.disabled = true;
-        if (isSunday) btn.title = 'Closed on Sundays';
+        if (isClosedDay) btn.title = `Closed on ${dayNames[dow]}`;
       } else {
         btn.addEventListener('click', () => selectDate(iso));
       }

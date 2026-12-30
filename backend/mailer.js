@@ -548,12 +548,45 @@ async function sendContactConfirmation({ name, email, service, message, bookUrl 
   });
 }
 
+async function sendJobCompletedAdmin(b, actor) {
+  const who = (actor && actor.name) || b.worker_name || 'Staff';
+  return sendEmail({
+    bookingId: b.id,
+    to: adminEmail(),
+    emailType: 'job_completed_admin',
+    subject: `Job Completed (${b.booking_code}) — Marked Done by ${who}`,
+    html: wrapHtml('Cleaning Job Marked Completed', `
+      <p><strong>${esc(who)}</strong> just marked booking <strong>${esc(b.booking_code)}</strong> as <strong>Completed</strong>.</p>
+      ${detailsTable(b)}
+      <p><strong>Client:</strong> ${esc(b.customer_name)} · ${esc(b.customer_phone)} · ${esc(b.customer_email)}</p>
+      <p>Your automatic thank-you &amp; review follow-up is scheduled per your Admin settings.</p>`),
+    textPreview: `Job ${b.booking_code} marked completed by ${who}.`,
+  });
+}
+
+async function sendJobCompletedCustomer(b) {
+  const first = String(b.customer_name || '').trim().split(/\s+/)[0] || 'there';
+  return sendEmail({
+    bookingId: b.id,
+    to: b.customer_email,
+    emailType: 'job_completed_client',
+    subject: `Your Cleaning Is Complete! (${b.booking_code}) — Bovic Premier`,
+    html: wrapHtml('Your Space Is Sparkling Clean!', `
+      <p>Hi <strong>${esc(first)}</strong>,</p>
+      <p>Our team has just completed your <strong>${esc(b.service_type || 'cleaning')}</strong> at <strong>${esc(b.address)}</strong>.</p>
+      <p>Thank you for choosing <strong>Bovic Premier Cleaning &amp; Property Solutions LLC</strong>! Everything is backed by our <strong>100% Satisfaction Guarantee</strong> — if anything was missed, simply reply to this email or call/text <strong>(678) 799-4634</strong> within 48 hours and we will make it right.</p>`),
+    textPreview: `Cleaning completed for ${b.booking_code}.`,
+  });
+}
+
 module.exports = {
   emailProvider,
   sendFollowupThanks,
   sendFollowupRebook,
   sendNewsletterWelcome,
   sendContactConfirmation,
+  sendJobCompletedAdmin,
+  sendJobCompletedCustomer,
   esc,
   formatMoney,
   sendEmail,

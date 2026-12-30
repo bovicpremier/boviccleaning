@@ -225,14 +225,16 @@
     renderBookings();
 
     if (ME.role !== 'worker') {
-      const [uData, blk, em] = await Promise.all([
+      const [uData, blk, em, calCfg] = await Promise.all([
         api('/api/admin/users'),
         api('/api/admin/blocked-dates'),
         api('/api/admin/email-logs'),
+        api('/api/admin/calendar-settings'),
       ]);
       ALL_USERS = uData.users;
       renderUsers();
       renderBlocked(blk.blockedDates);
+      renderCalendarSettings(calCfg.calendarSettings);
       renderEmails(em.logs, stats.smtpConfigured);
     }
     if (CURRENT_DRAWER_ID) openDrawer(CURRENT_DRAWER_ID);
@@ -892,9 +894,53 @@
     await api(`/api/admin/blocked-dates/${btn.dataset.unblockId}`, { method: 'DELETE' });
     refreshAll();
   });
+  function renderCalendarSettings(cfg) {
+    if (!cfg) return;
+    const closed = new Set((cfg.closed_weekdays || [0]).map(Number));
+    document.querySelectorAll('#closed-weekdays-wrap input[name="closed_day"]').forEach(cb => {
+      cb.checked = closed.has(Number(cb.value));
+    });
+    const pauseEl = document.getElementById('cal-bookings-paused');
+    const msgEl = document.getElementById('cal-pause-msg');
+    const autoEl = document.getElementById('cal-auto-assign');
+    if (pauseEl) pauseEl.checked = Boolean(cfg.bookings_paused);
+    if (msgEl) msgEl.value = cfg.pause_message || '';
+    if (autoEl) autoEl.checked = Boolean(cfg.auto_assign_workers);
+  }
+
+  const calForm = document.getElementById('calendar-settings-form');
+  if (calForm) {
+    calForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const closed_weekdays = Array.from(document.querySelectorAll('#closed-weekdays-wrap input[name="closed_day"]:checked')).map(cb => Number(cb.value));
+      const payload = {
+        closed_weekdays,
+        bookings_paused: Boolean(document.getElementById('cal-bookings-paused')?.checked),
+        pause_message: (document.getElementById('cal-pause-msg')?.value || '').trim(),
+        auto_assign_workers: Boolean(document.getElementById('cal-auto-assign')?.checked),
+      };
+      try {
+        await api('/api/admin/calendar-settings', { method: 'PUT', body: JSON.stringify(payload) });
+        toast('Calendar & dispatch settings saved');
+      } catch (ex) { alert(ex.message); }
+    });
+  }
+
+  // Dedicated /worker login branding on mobile/desktop
+  if (/^\/worker\/?$/i.test(location.pathname)) {
+    document.title = 'Worker Portal || Bovic Premier Cleaning & Property Solutions LLC';
+    const h = document.querySelector('#login-screen h3, #login-screen h4');
+    if (h) h.textContent = 'Worker Portal Sign In';
+  }
+
   document.getElementById('block-date-form').addEventListener('submit', async (e) => {
     e.preventDefault();
-    try { await api('/api/admin/blocked-dates', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(e.target))) }); e.target.reset(); toast('Date blocked'); refreshAll(); }
+    try {
+      const r = await api('/api/admin/blocked-dates', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(e.target))) });
+      e.target.reset();
+      toast(r.added > 1 ? `Blocked ${r.added} dates` : 'Date blocked');
+      refreshAll();
+    }
     catch (ex) { alert(ex.message); }
   });
 

@@ -31129,3 +31129,28 @@ textarea:focus-visible {
   outline-offset: 4px !important;
   border-radius: 6px;
 }
+
+/* Constrain blog & about author avatars so 192px icons never overflow cards */
+.blog-three__author-img-box,
+.blog-three__author-img,
+.blog-one__user-img,
+.about-two__author-img-box,
+.about-two__author-img {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  border-radius: 50% !important;
+  overflow: hidden !important;
+  flex-shrink: 0 !important;
+}
+.blog-three__author-img img,
+.blog-one__user-img img,
+.about-two__author-img img {
+  width: 44px !important;
+  height: 44px !important;
+  max-width: 44px !important;
+  max-height: 44px !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+  display: block !important;
+}

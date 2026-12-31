@@ -408,11 +408,12 @@
         const fa = document.querySelector('.footer-widget__about-text');
         if (fa) fa.textContent = s.footer_about;
       }
-      if (s.copyright_text) {
-        document.querySelectorAll('.site-footer__copyright-text, .site-footer-two__bottom-text').forEach(el => {
-          el.textContent = s.copyright_text;
-        });
-      }
+      const curYear = new Date().getFullYear();
+      const autoCopy = (s.copyright_text || `© ${curYear} BOVIC Premier Cleaning & Property Solutions. All Rights Reserved.`)
+        .replace(/©\s*20\d{2}/g, `© ${curYear}`);
+      document.querySelectorAll('.site-footer__copyright-text, .site-footer-two__bottom-text').forEach(el => {
+        el.textContent = autoCopy;
+      });
 
       // 5. Company social links (scoped to site social bars only; hide unset # links)
       const SOCIAL_META = [

@@ -459,10 +459,12 @@ async function loadSettingsCache() {
 function getSite() {
   const rawVal = SETTINGS_CACHE.get('site');
   const base = JSON.parse(JSON.stringify(DEFAULT_SITE));
+  const autoYear = tzParts().year;
+  base.copyright_text = (base.copyright_text || '').replace(/©\s*20\d{2}/g, `© ${autoYear}`);
   if (!rawVal) return base;
   try {
     const parsed = JSON.parse(rawVal);
-    return {
+    const merged = {
       ...base,
       ...parsed,
       social: { ...base.social, ...(parsed.social || {}) },
@@ -483,6 +485,8 @@ function getSite() {
       marketing: { ...base.marketing, ...(parsed.marketing || {}) },
       followups: { ...base.followups, ...(parsed.followups || {}) },
     };
+    merged.copyright_text = (merged.copyright_text || base.copyright_text).replace(/©\s*20\d{2}/g, `© ${autoYear}`);
+    return merged;
   } catch {
     return base;
   }

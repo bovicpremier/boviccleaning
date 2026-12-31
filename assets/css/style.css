@@ -31154,3 +31154,24 @@ textarea:focus-visible {
   object-fit: cover !important;
   display: block !important;
 }
+
+/* Inner-page newsletter form: wrap consent checkbox cleanly onto its own row without clipping Subscribe button */
+.footer-widget-two__newsletter-form {
+  flex-wrap: wrap !important;
+  align-items: center !important;
+}
+.footer-widget-two__newsletter-form-input-box {
+  flex: 1 1 220px !important;
+  min-width: 0 !important;
+}
+.footer-widget-two__newsletter-btn,
+.footer-widget-two__newsletter-btn.thm-btn {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+  width: auto !important;
+  min-width: 156px !important;
+}
+.footer-widget-two__newsletter-form > div:last-child {
+  flex: 0 0 100% !important;
+  width: 100% !important;
+}

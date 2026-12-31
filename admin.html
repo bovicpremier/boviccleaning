@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Staff &amp; Super Admin Portal || BOVIC Premier Cleaning &amp; Property Solutions</title>
+  <title>Staff &amp; Operations Portal | BOVIC Premier Cleaning &amp; Property Solutions</title>
   <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicons/favicon-32x32.png?v=4" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/images/favicons/apple-touch-icon.png?v=4" />
+  <meta name="theme-color" content="#172a54" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Rubik:wght@600;700;800&display=swap" rel="stylesheet">
@@ -14,28 +16,149 @@
     :root {
       --dark: #172a54;
       --pine: #22386a;
-      --green: #a5576f;
-      --gold: #d92f78;
-      --cream: #fbf4ec;
-      --border: #efd9dc;
-      --muted: #595752;
+      --green: #c91871;
+      --gold: #ec2088;
+      --cyan: #29c5e0;
+      --amber: #f5c84c;
+      --cream: #f6f7fb;
+      --border: #e7e2ee;
+      --muted: #5d5b6a;
     }
     * { box-sizing: border-box; }
-    body { font-family: 'Poppins', sans-serif; background: var(--cream); color: var(--dark); margin: 0; }
+    body { font-family: 'Poppins', sans-serif; background: var(--cream); color: var(--dark); margin: 0; -webkit-font-smoothing: antialiased; }
     h1, h2, h3, h4, h5, h6 { font-family: 'Rubik', sans-serif; color: var(--dark); }
 
-    .login-wrap { min-height: 100vh; display: grid; place-items: center; background: linear-gradient(135deg, var(--dark) 0%, var(--pine) 60%, var(--green) 100%); padding: 20px; }
-    .login-card { background: #fff; border-radius: 16px; padding: 36px; width: 100%; max-width: 430px; border: 1px solid var(--border); box-shadow: 0 24px 60px rgba(0,0,0,.28); }
+    /* Executive Branded Login */
+    .login-wrap {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 82% 18%, rgba(236,32,136,.32) 0, transparent 42%),
+        radial-gradient(circle at 14% 86%, rgba(41,197,224,.24) 0, transparent 45%),
+        linear-gradient(135deg, #0f1d3d 0%, var(--dark) 52%, var(--pine) 100%);
+      padding: 24px 16px;
+    }
+    .login-card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 38px 34px 30px;
+      width: 100%;
+      max-width: 440px;
+      border: 1px solid rgba(255,255,255,.65);
+      box-shadow: 0 28px 70px rgba(9,18,40,.42), 0 0 0 1px rgba(236,32,136,.15);
+    }
+    .login-logo-ring {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid rgba(236,32,136,.35);
+      box-shadow: 0 8px 24px rgba(23,42,84,.22);
+      margin-bottom: 12px;
+    }
+    .login-brand-name {
+      font-family: 'Rubik', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      font-style: italic;
+      letter-spacing: .3px;
+      line-height: 1.1;
+    }
+    .login-brand-name .w { color: var(--dark); }
+    .login-brand-name .p { color: var(--gold); }
+    .login-brand-sub { font-size: 11.5px; font-weight: 600; color: #0e7490; letter-spacing: .04em; margin-top: 2px; }
+    .login-role-pills {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .login-role-pills span {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--dark);
+      background: #f3eff8;
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .login-card .form-control {
+      border-radius: 10px;
+      padding: 10px 13px;
+      border: 1.5px solid #dcd7e6;
+      font-size: 14px;
+    }
+    .login-card .form-control:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(236,32,136,.15);
+    }
 
+    /* App Shell & Sidebar */
     .app-shell { display: flex; min-height: 100vh; }
-    .sidebar { width: 256px; flex-shrink: 0; background: var(--dark); color: #fff; padding: 22px 14px; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; overflow-y: auto; border-right: 1px solid var(--pine); }
-    .sidebar .nav-btn { width: 100%; text-align: left; background: transparent; border: 0; color: #f6cfdd; padding: 10px 13px; border-radius: 10px; font-weight: 500; font-size: 14px; margin-bottom: 4px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-decoration: none; transition: all .15s; }
+    .sidebar {
+      width: 264px;
+      flex-shrink: 0;
+      background: linear-gradient(180deg, #132347 0%, var(--dark) 100%);
+      color: #fff;
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      border-right: 1px solid rgba(255,255,255,.08);
+    }
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      padding: 2px 6px 12px;
+      margin-bottom: 10px;
+    }
+    .sidebar-brand img {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(255,255,255,.32);
+      flex-shrink: 0;
+    }
+    .sidebar-brand-txt { display: flex; flex-direction: column; line-height: 1.1; }
+    .sidebar-brand-txt .top { font-family: 'Rubik', sans-serif; font-size: 15px; font-weight: 800; font-style: italic; }
+    .sidebar-brand-txt .top .w { color: #fff; }
+    .sidebar-brand-txt .top .p { color: var(--gold); }
+    .sidebar-brand-txt .sub { font-size: 10px; font-weight: 600; color: #38d2ed; margin-top: 2px; }
+    .sidebar .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      color: #d6e2f7;
+      padding: 10px 13px;
+      border-radius: 10px;
+      font-weight: 500;
+      font-size: 13.5px;
+      margin-bottom: 3px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-decoration: none;
+      transition: background .15s, color .15s;
+    }
     .sidebar .nav-btn .lbl { display: flex; align-items: center; gap: 10px; }
-    .sidebar .nav-btn:hover { background: var(--pine); color: #fff; }
-    .sidebar .nav-group-title { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); opacity: .85; padding: 14px 13px 6px; }
+    .sidebar .nav-btn .lbl i { width: 16px; text-align: center; opacity: .85; }
+    .sidebar .nav-btn:hover { background: rgba(255,255,255,.09); color: #fff; }
+    .sidebar .nav-group-title { font-size: 10.5px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: #38d2ed; opacity: .9; padding: 14px 13px 6px; }
     .sidebar .nav-group-title.first { padding-top: 2px; }
-    .sidebar .nav-btn.active { background: var(--green); color: #fff; font-weight: 600; box-shadow: inset 3px 0 0 var(--gold); }
-    .nav-pill-cnt { background: var(--gold); color: var(--dark); font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; }
+    .sidebar .nav-btn.active { background: linear-gradient(135deg, var(--gold) 0%, var(--green) 100%); color: #fff; font-weight: 600; box-shadow: 0 4px 14px rgba(236,32,136,.32); }
+    .sidebar .nav-btn.active .lbl i { opacity: 1; }
+    .nav-pill-cnt { background: var(--amber); color: #172a54; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; }
     .main-area { flex: 1; min-width: 0; padding: 24px 28px; }
 
     .mobile-topbar { display: none; background: var(--dark); color: #fff; padding: 12px 16px; align-items: center; justify-content: space-between; border-bottom: 3px solid var(--gold); }
@@ -54,28 +177,49 @@
       .main-area { padding: 16px; }
     }
 
-    .kpi-card { background: #fff; border-radius: 12px; padding: 16px 18px; border: 1px solid var(--border); box-shadow: 0 4px 16px rgba(23,42,84,.04); height: 100%; }
-    .kpi-card small { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
-    .kpi-card h2 { font-weight: 700; margin: 4px 0 0; font-size: 26px; }
-    .panel-card { background: #fff; border-radius: 14px; padding: 22px; border: 1px solid var(--border); box-shadow: 0 6px 22px rgba(23,42,84,.04); }
-    .btn-gold { background: var(--gold); color: var(--dark); border: 0; border-radius: 10px; font-weight: 600; padding: 8px 16px; cursor: pointer; }
-    .btn-gold:hover { background: #b8245f; color: var(--dark); }
-    .btn-emerald { background: var(--green); color: #fff; border: 0; border-radius: 10px; font-weight: 600; padding: 8px 16px; cursor: pointer; }
-    .btn-emerald:hover { background: var(--dark); color: #fff; }
-    .badge-role { padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase; display: inline-block; }
-    .role-super_admin { background: var(--gold); color: var(--dark); }
-    .role-admin { background: var(--green); color: #fff; }
-    .role-worker { background: #e5ecea; color: var(--dark); }
+    .kpi-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 18px 20px;
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--gold);
+      box-shadow: 0 6px 20px rgba(23,42,84,.05);
+      height: 100%;
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(23,42,84,.09); }
+    .kpi-card small { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+    .kpi-card h2 { font-weight: 700; margin: 6px 0 0; font-size: 27px; font-variant-numeric: tabular-nums; }
+    .panel-card { background: #fff; border-radius: 16px; padding: 24px; border: 1px solid var(--border); box-shadow: 0 8px 26px rgba(23,42,84,.05); }
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold) 0%, var(--green) 100%);
+      color: #ffffff;
+      border: 0;
+      border-radius: 10px;
+      font-weight: 600;
+      padding: 10px 18px;
+      cursor: pointer;
+      transition: transform .15s, box-shadow .15s, filter .15s;
+      box-shadow: 0 6px 16px rgba(201,24,113,.26);
+    }
+    .btn-gold:hover { filter: brightness(1.06); color: #ffffff; transform: translateY(-1px); box-shadow: 0 8px 22px rgba(201,24,113,.36); }
+    .btn-emerald { background: var(--dark); color: #fff; border: 0; border-radius: 10px; font-weight: 600; padding: 9px 16px; cursor: pointer; transition: background .15s; }
+    .btn-emerald:hover { background: var(--pine); color: #fff; }
+    .badge-role { padding: 3px 10px; border-radius: 999px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; display: inline-block; }
+    .role-super_admin { background: var(--amber); color: #172a54; }
+    .role-admin { background: var(--gold); color: #fff; }
+    .role-worker { background: #e0f7fc; color: #0e7490; }
 
     .tab-pane-sec { display: none; }
     .tab-pane-sec.active { display: block; }
 
-    .filter-pill { border: 1px solid var(--border); background: #fff; color: var(--muted); border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
-    .filter-pill.active { background: var(--dark); color: var(--gold); border-color: var(--dark); }
-    .worker-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: #fdeef3; color: var(--dark); transition: all .15s; }
-    .worker-chip:hover { border-color: var(--green); background: #dff1ec; }
-    .worker-chip.unassigned { background: #fff5df; border-color: var(--gold); color: #8a5b00; }
-    .worker-chip.unassigned:hover { background: var(--gold); color: var(--dark); }
+    .filter-pill { border: 1px solid var(--border); background: #fff; color: var(--muted); border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all .15s; }
+    .filter-pill:hover { border-color: var(--gold); color: var(--dark); }
+    .filter-pill.active { background: var(--dark); color: #fff; border-color: var(--dark); }
+    .worker-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: #fdeef5; color: var(--dark); transition: all .15s; }
+    .worker-chip:hover { border-color: var(--gold); background: #fad8e8; }
+    .worker-chip.unassigned { background: #fff8e1; border-color: var(--amber); color: #7c5200; }
+    .worker-chip.unassigned:hover { background: var(--amber); color: #172a54; }
     .booking-mobile-list { display: none; }
     @media (max-width: 900px) {
       .booking-table-wrap { display: none; }
@@ -84,7 +228,7 @@
     .b-mcard { border: 1px solid var(--border); border-radius: 12px; padding: 14px; background: #fff; }
 
     .cand-card { border: 2px solid var(--border); border-radius: 12px; padding: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; transition: border-color .15s; }
-    .cand-card.is-current { border-color: var(--green); background: #fdeef3; }
+    .cand-card.is-current { border-color: var(--gold); background: #fdeef5; }
     .cand-card.has-conflict { background: #fff8f8; border-color: #f1c6c6; }
 
     .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(23,42,84,.45); z-index: 1060; }
@@ -95,16 +239,16 @@
     .drawer-body { padding: 20px 22px; overflow-y: auto; flex: 1; }
 
     .chat-shell { display: grid; grid-template-columns: 290px 1fr; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: #fff; min-height: 540px; }
-    .chat-threads { border-right: 1px solid var(--border); background: #faf9f7; overflow-y: auto; max-height: 620px; }
-    .chat-thread-item { width: 100%; text-align: left; background: transparent; border: 0; border-bottom: 1px solid #ede8df; padding: 12px 14px; cursor: pointer; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .chat-thread-item:hover { background: #f0ece5; }
-    .chat-thread-item.active { background: #fdeef3; border-left: 4px solid var(--green); }
+    .chat-threads { border-right: 1px solid var(--border); background: #faf9fc; overflow-y: auto; max-height: 620px; }
+    .chat-thread-item { width: 100%; text-align: left; background: transparent; border: 0; border-bottom: 1px solid #ede9f4; padding: 12px 14px; cursor: pointer; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .chat-thread-item:hover { background: #f3eff8; }
+    .chat-thread-item.active { background: #fdeef5; border-left: 4px solid var(--gold); }
     .chat-main { display: flex; flex-direction: column; max-height: 620px; }
     .chat-head { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: #fff; }
     .chat-messages { flex: 1; overflow-y: auto; padding: 16px 18px; background: var(--cream); display: flex; flex-direction: column; gap: 10px; }
     .msg-bubble { max-width: 82%; border-radius: 12px; padding: 10px 14px; font-size: 13.5px; border: 1px solid var(--border); background: #fff; align-self: flex-start; }
     .msg-bubble.mine { background: var(--dark); color: #fff; border-color: var(--dark); align-self: flex-end; }
-    .msg-bubble.customer-out { background: #fff8e6; border-color: var(--gold); }
+    .msg-bubble.customer-out { background: #fff8e6; border-color: var(--amber); }
     .msg-meta { font-size: 11px; opacity: .75; margin-bottom: 3px; }
     .chat-compose { padding: 12px 16px; border-top: 1px solid var(--border); background: #fff; }
     @media (max-width: 820px) {
@@ -113,8 +257,8 @@
     }
 
     .toast-box { position: fixed; bottom: 20px; right: 20px; z-index: 2000; background: var(--dark); color: #fff; padding: 12px 18px; border-radius: 10px; border-left: 4px solid var(--gold); font-size: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.22); display: none; }
-    .pw-toggle-btn { border-color: #ced4da; background: #fff; color: var(--muted); }
-    .pw-toggle-btn:hover, .pw-toggle-btn:focus { background: var(--cream); color: var(--dark); border-color: #adb5bd; }
+    .pw-toggle-btn { border-color: #dcd7e6; background: #fff; color: var(--muted); border-radius: 0 10px 10px 0; }
+    .pw-toggle-btn:hover, .pw-toggle-btn:focus { background: var(--cream); color: var(--dark); border-color: #bbb2cc; }
   </style>
 </head>
 <body>
@@ -123,11 +267,18 @@
 <div id="login-view" class="login-wrap">
   <div class="login-card">
     <div class="text-center mb-4">
-      <img src="assets/images/resources/bovic-logo-2.png?v=5" alt="Bovic Premier" style="height:46px;" class="mb-2">
-      <h4 class="fw-bold mb-1">Staff &amp; Operations Portal</h4>
-      <p class="text-muted small mb-0">Authorized Bovic Premier personnel only</p>
+      <img src="assets/images/resources/bovic-logo-2.png?v=5" alt="BOVIC Premier Cleaning &amp; Property Solutions" class="login-logo-ring">
+      <div class="login-brand-name"><span class="w">BOVIC</span> <span class="p">PREMIER</span></div>
+      <div class="login-brand-sub">Cleaning &amp; Property Solutions</div>
+      <h1 class="h5 fw-bold mt-3 mb-1">Staff &amp; Operations Portal</h1>
+      <p class="text-muted small mb-0">Sign in to manage bookings, calendar, dispatch &amp; jobs</p>
+      <div class="login-role-pills">
+        <span><i class="fas fa-user-shield me-1" style="color:var(--gold);"></i>Admin</span>
+        <span><i class="fas fa-calendar-check me-1" style="color:#0e7490;"></i>Dispatch</span>
+        <span><i class="fas fa-broom me-1" style="color:var(--green);"></i>Cleaning Pros</span>
+      </div>
     </div>
-    <div id="login-err" class="alert alert-danger py-2 small" style="display:none;"></div>
+    <div id="login-err" class="alert alert-danger py-2 small" role="alert" style="display:none;"></div>
     <form id="login-form" autocomplete="on">
       <div class="mb-3">
         <label class="form-label small fw-semibold" for="l-email">Work Email</label>
@@ -137,10 +288,16 @@
         <label class="form-label small fw-semibold" for="l-pass">Password</label>
         <input type="password" id="l-pass" name="password" class="form-control" autocomplete="current-password" placeholder="Enter your password" required>
       </div>
-      <button type="submit" class="btn-gold w-100 py-2">Sign In Securely</button>
+      <button type="submit" class="btn-gold w-100 py-2 mt-1"><i class="fas fa-lock me-2" aria-hidden="true"></i>Sign In Securely</button>
     </form>
-    <div class="text-center mt-3 small text-muted"><i class="fas fa-shield-alt me-1" style="color:var(--green);"></i>Protected by HttpOnly sessions &amp; lockout guard</div>
-    <div class="text-center mt-2"><a href="/" class="small text-decoration-none" style="color:var(--green);">&larr; Back to Website</a></div>
+    <div class="text-center mt-3 small text-muted"><i class="fas fa-shield-alt me-1" style="color:var(--gold);" aria-hidden="true"></i>Protected by HttpOnly sessions &amp; lockout guard</div>
+    <div class="d-flex justify-content-center gap-3 mt-3 pt-3 border-top small">
+      <a href="/" class="text-decoration-none fw-semibold" style="color:var(--dark);">&larr; Website</a>
+      <span class="text-muted">&middot;</span>
+      <a href="/book" class="text-decoration-none fw-semibold" style="color:var(--green);">Book Online</a>
+      <span class="text-muted">&middot;</span>
+      <a href="tel:+16787994634" class="text-decoration-none fw-semibold" style="color:var(--muted);">678-799-4634</a>
+    </div>
   </div>
 </div>
 
@@ -187,7 +344,13 @@
 
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
-      <a href="/" class="mb-3 d-block px-2"><img src="assets/images/resources/bovic-logo-2.png?v=5" alt="Bovic Premier" style="height:38px;"></a>
+      <a href="/" class="sidebar-brand">
+        <img src="assets/images/resources/bovic-logo-2.png?v=5" alt="BOVIC Premier">
+        <span class="sidebar-brand-txt">
+          <span class="top"><span class="w">BOVIC</span> <span class="p">PREMIER</span></span>
+          <span class="sub">Operations Portal</span>
+        </span>
+      </a>
       <div class="mb-3 px-2 pb-2 border-bottom border-secondary">
         <div id="u-name" class="fw-semibold small text-white"></div>
         <span id="u-role-badge" class="badge-role mt-1"></span>
@@ -440,7 +603,7 @@
           <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
             <div>
               <h5 class="fw-bold mb-0">Edit Live Policies &amp; Risk Disclosures</h5>
-              <small class="text-muted">Changes save straight to <strong>terms.html</strong> and <strong>privacy.html</strong>.</small>
+              <small class="text-muted">Changes save straight to <strong>/terms</strong> and <strong>/privacy</strong>.</small>
             </div>
             <button type="submit" class="btn-gold"><i class="fas fa-save me-1"></i>Save Policies</button>
           </div>
@@ -496,7 +659,7 @@
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
               <div>
                 <h5 class="fw-bold mb-1">Stripe &amp; PayPal Payment Links</h5>
-                <small class="text-muted">Configure your Stripe and PayPal payment links shown on <strong>book.html</strong> and emailed for quotes.</small>
+                <small class="text-muted">Configure your Stripe and PayPal payment links shown on <strong>/book</strong> and emailed for quotes.</small>
               </div>
               <button type="submit" class="btn-gold"><i class="fas fa-save me-1"></i>Save Payment Settings</button>
             </div>
@@ -583,7 +746,7 @@
           <div class="panel-card mb-4">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
               <div>
-                <h5 class="fw-bold mb-1">Seasonal Campaign Plugins (Black November &amp; December Christmas)</h5>
+                <h5 class="fw-bold mb-1">Seasonal Campaign Plugins (New Year, Black November &amp; Holiday Offers)</h5>
                 <small class="text-muted">Toggle promotional banners across every public page and activate server-verified promo discounts at checkout. Currently live: <strong id="plg-live-status" class="text-success">Checking...</strong></small>
               </div>
               <button type="submit" class="btn-gold"><i class="fas fa-save me-1"></i>Save Plugin Settings</button>

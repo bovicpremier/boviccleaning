@@ -786,13 +786,14 @@
             'display:none',
             'position:fixed',
             `bottom:${fabBottom + 62}px`,
-            `left:${fabLeft}px`,
+            'right:20px',
+            'left:auto',
             'width:332px',
             'max-width:calc(100vw - 48px)',
             'z-index:9997',
             'border-radius:16px',
             'overflow:hidden',
-            'border:1px solid #d92f78',
+            isNewYear ? 'border:1px solid #f5c84c' : 'border:1px solid #d92f78',
             'box-shadow:0 20px 50px rgba(0,0,0,.45)',
             'background:#111418',
             'color:#ffffff',
@@ -806,8 +807,10 @@
             'align-items:center',
             'justify-content:space-between',
             'gap:8px',
-            isXmas ? 'background:linear-gradient(135deg,#172a54,#7a1622)' : 'background:linear-gradient(135deg,#050607,#1b2024)',
-            'border-bottom:1px solid rgba(217,47,120,.35)',
+            isNewYear
+              ? 'background:linear-gradient(135deg,#172a54,#261e52 65%,#8c1655)'
+              : (isXmas ? 'background:linear-gradient(135deg,#172a54,#7a1622)' : 'background:linear-gradient(135deg,#050607,#1b2024)'),
+            isNewYear ? 'border-bottom:1px solid rgba(245,200,76,.4)' : 'border-bottom:1px solid rgba(217,47,120,.35)',
           ].join(';');
 
           const popHeadLeft = document.createElement('div');

@@ -7510,20 +7510,28 @@ html.lenis body {
 }
 
 .who-we-serve__input-box input[type="text"],
-.who-we-serve__input-box input[type="email"] {
+.who-we-serve__input-box input[type="email"],
+.who-we-serve__input-box input[type="tel"] {
   height: 45px;
   width: 100%;
+  box-sizing: border-box;
   border: 1px solid rgba(var(--cleanon-white-rgb), .30);
   background-color: transparent;
   padding-left: 20px;
   padding-right: 20px;
   outline: none;
   font-size: 14px;
-  color: rgba(var(--cleanon-white-rgb), .60);
+  color: #ffffff;
   display: block;
   font-weight: 400;
   line-height: 45px;
   border-radius: var(--cleanon-bdr-radius);
+}
+.who-we-serve__input-box input[type="tel"]::placeholder,
+.who-we-serve__input-box input[type="text"]::placeholder,
+.who-we-serve__input-box input[type="email"]::placeholder,
+.who-we-serve__input-box textarea::placeholder {
+  color: rgba(255, 255, 255, 0.78);
 }
 
 .who-we-serve__input-box-icon {
@@ -9959,16 +9967,18 @@ Cost Calculator
 }
 
 .contact-one__input-box input[type="text"],
-.contact-one__input-box input[type="email"] {
+.contact-one__input-box input[type="email"],
+.contact-one__input-box input[type="tel"] {
   height: 58px;
   width: 100%;
+  box-sizing: border-box;
   background-color: transparent;
   border: 1px solid rgba(var(--cleanon-white-rgb), 0.45);
   padding-left: 30px;
   padding-right: 30px;
   outline: none;
   font-size: 16px;
-  color: rgba(var(--cleanon-white-rgb), .60);
+  color: #ffffff;
   display: block;
   font-weight: 400;
   border-radius: 10px;
@@ -21547,9 +21557,11 @@ Brand One
 
 .contact-page__input-box input[type="text"],
 .contact-page__input-box input[type="email"],
+.contact-page__input-box input[type="tel"],
 .contact-page__input-box input[type="number"] {
   height: 57px;
   width: 100%;
+  box-sizing: border-box;
   background-color: rgba(var(--cleanon-white-rgb), 0.03);
   border: 1px solid rgba(var(--cleanon-white-rgb), .10);
   padding-left: 20px;
@@ -21557,7 +21569,7 @@ Brand One
   outline: none;
   font-size: 16px;
   font-weight: 400;
-  color: rgba(var(--cleanon-primary-rgb), .60);
+  color: rgba(var(--cleanon-primary-rgb), .85);
   display: block;
   border-radius: var(--cleanon-bdr-radius);
 }

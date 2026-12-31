@@ -1793,108 +1793,31 @@
                         </div>
                     </div>
                     <div class="col-xl-8">
-                        <div class="office-location__right">
-                            <div class="office-location__right-bg-shape"
-                                style="background-image: url(assets/images/shapes/office-location-right-bg-shape.png);">
-                            </div>
-                            <div class="office-location__map-box">
-                                <div class="office-location__map-img">
-                                    <img src="assets/images/shapes/office-location-map.png" alt="">
+                        <div class="office-location__right" style="margin-top:0;">
+                            <div style="background:#ffffff;border-radius:18px;padding:18px;border:1px solid #efd9e2;box-shadow:0 16px 40px rgba(23,42,84,.12);">
+                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                                    <div class="d-flex flex-wrap gap-2" role="tablist" aria-label="Select service area on map" id="bovic-map-tabs">
+                                        <button type="button" class="bovic-map-tab active" data-q="Peachtree+City,+GA&z=11" data-label="Peachtree City &amp; South Metro Atlanta, GA" style="border:1.5px solid #172a54;background:#172a54;color:#fff;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;cursor:pointer;">Peachtree City</button>
+                                        <button type="button" class="bovic-map-tab" data-q="Sharpsburg,+GA&z=12" data-label="Sharpsburg, GA" style="border:1.5px solid #efd9e2;background:#fbf4ec;color:#172a54;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;cursor:pointer;">Sharpsburg</button>
+                                        <button type="button" class="bovic-map-tab" data-q="Newnan,+GA&z=12" data-label="Newnan, GA" style="border:1.5px solid #efd9e2;background:#fbf4ec;color:#172a54;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;cursor:pointer;">Newnan</button>
+                                        <button type="button" class="bovic-map-tab" data-q="Fayetteville,+GA&z=12" data-label="Fayetteville, GA" style="border:1.5px solid #efd9e2;background:#fbf4ec;color:#172a54;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;cursor:pointer;">Fayetteville</button>
+                                        <button type="button" class="bovic-map-tab" data-q="Atlanta,+GA&z=10" data-label="Greater Atlanta, GA" style="border:1.5px solid #efd9e2;background:#fbf4ec;color:#172a54;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;cursor:pointer;">Greater Atlanta</button>
+                                    </div>
+                                    <a id="bovic-map-open" href="https://www.google.com/maps/search/?api=1&query=Peachtree+City,+GA" target="_blank" rel="noopener noreferrer" style="font-size:12.5px;font-weight:600;color:#c91871;text-decoration:none;white-space:nowrap;">Open in Google Maps <i class="fas fa-external-link-alt ms-1" aria-hidden="true"></i></a>
                                 </div>
-                                <div class="office-location__point-1">
-                                    <div class="office-location__markar">
-                                        <i class="ripple"></i>
-                                    </div>
-                                    <div class="office-location__popup-box">
-                                        <div class="office-location__popup">
-                                            <div class="office-location__popup-inner">
-                                                <div class="office-location__popup-img">
-                                                    <img src="assets/images/resources/office-location-popup-img-1.jpg"
-                                                        alt="Bovic Premier cleaning team at work">
-                                                </div>
-                                                <div class="office-location__popup-content">
-                                                    <p>Peachtree City<br>Atlanta, GA</p>
-                                                    <span>Home &amp; Office Cleaning</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
+                                <div style="border-radius:14px;overflow:hidden;border:1px solid #e6e2ee;background:#eef3fa;">
+                                    <iframe
+                                        id="bovic-service-map"
+                                        src="https://www.google.com/maps?q=Peachtree+City,+GA&z=11&output=embed"
+                                        title="BOVIC Premier Cleaning Service Area Map — Peachtree City, Sharpsburg, Newnan &amp; Fayetteville, GA"
+                                        style="width:100%;height:420px;border:0;display:block;"
+                                        allowfullscreen
+                                        loading="lazy"
+                                        referrerpolicy="no-referrer-when-downgrade"></iframe>
                                 </div>
-                                <div class="office-location__point-1 office-location__point-2">
-                                    <div class="office-location__markar office-location__markar-2">
-                                        <i class="ripple"></i>
-                                    </div>
-                                    <div class="office-location__popup-box">
-                                        <div class="office-location__popup">
-                                            <div class="office-location__popup-inner">
-                                                <div class="office-location__popup-img">
-                                                    <img src="assets/images/resources/office-location-popup-img-2.jpg"
-                                                        alt="Bovic Premier cleaning team at work">
-                                                </div>
-                                                <div class="office-location__popup-content">
-                                                    <p>Sharpsburg<br>Atlanta, GA</p>
-                                                    <span>Standard &amp; Deep Cleans</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="office-location__point-1 office-location__point-3">
-                                    <div class="office-location__markar office-location__markar-3">
-                                        <i class="ripple"></i>
-                                    </div>
-                                    <div class="office-location__popup-box">
-                                        <div class="office-location__popup">
-                                            <div class="office-location__popup-inner">
-                                                <div class="office-location__popup-img">
-                                                    <img src="assets/images/resources/office-location-popup-img-3.jpg"
-                                                        alt="Bovic Premier cleaning team at work">
-                                                </div>
-                                                <div class="office-location__popup-content">
-                                                    <p>Newnan<br>Atlanta, GA</p>
-                                                    <span>Move-In / Move-Out</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="office-location__point-1 office-location__point-4">
-                                    <div class="office-location__markar office-location__markar-4">
-                                        <i class="ripple"></i>
-                                    </div>
-                                    <div class="office-location__popup-box">
-                                        <div class="office-location__popup">
-                                            <div class="office-location__popup-inner">
-                                                <div class="office-location__popup-img">
-                                                    <img src="assets/images/resources/office-location-popup-img-4.jpg"
-                                                        alt="Bovic Premier cleaning team at work">
-                                                </div>
-                                                <div class="office-location__popup-content">
-                                                    <p>Fayetteville<br>Atlanta, GA</p>
-                                                    <span>Recurring &amp; Turnovers</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="office-location__point-1 office-location__point-5">
-                                    <div class="office-location__markar office-location__markar-5">
-                                        <i class="ripple"></i>
-                                    </div>
-                                    <div class="office-location__popup-box">
-                                        <div class="office-location__popup">
-                                            <div class="office-location__popup-inner">
-                                                <div class="office-location__popup-img">
-                                                    <img src="assets/images/resources/office-location-popup-img-5.jpg"
-                                                        alt="Bovic Premier cleaning team at work">
-                                                </div>
-                                                <div class="office-location__popup-content">
-                                                    <p>Atlanta<br>Metro Area, GA</p>
-                                                    <span>678-799-4634</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
+                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3" style="font-size:13.5px;color:#4f5a6b;">
+                                    <span><i class="fas fa-map-marker-alt me-1" style="color:#ec2088;" aria-hidden="true"></i>Showing: <strong id="bovic-map-label" style="color:#172a54;">Peachtree City &amp; South Metro Atlanta, GA</strong> &middot; Same-week availability Mon–Sat</span>
+                                    <a href="/book" style="color:#172a54;font-weight:700;text-decoration:underline;">Book Cleaning in This Area &rarr;</a>
                                 </div>
                             </div>
                         </div>
@@ -3139,7 +3062,7 @@
     <script src="assets/js/script.js?v=20261221news2"></script>
     <script src="assets/js/three.min.js"></script>
     <script src="assets/js/bovic-3d-flow.js?v=20261122b"></script>
-    <script src="assets/js/bovic-cms.js?v=20261231v5"></script>
+    <script src="assets/js/bovic-cms.js?v=20261231v6"></script>
 </body>
 
 </html>

@@ -1079,4 +1079,30 @@
       }
     })
     .catch(() => {});
+
+  // Interactive Service Area Map Switcher (Peachtree City, Sharpsburg, Newnan, Fayetteville, Greater Atlanta)
+  (function initServiceAreaMap() {
+    const tabs = document.querySelectorAll('#bovic-map-tabs .bovic-map-tab');
+    const iframe = document.getElementById('bovic-service-map');
+    if (!tabs.length || !iframe) return;
+    const lbl = document.getElementById('bovic-map-label');
+    const openLink = document.getElementById('bovic-map-open');
+    tabs.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const q = btn.getAttribute('data-q') || 'Peachtree+City,+GA&z=11';
+        const label = btn.getAttribute('data-label') || btn.textContent.trim();
+        iframe.src = `https://www.google.com/maps?q=${q}&output=embed`;
+        if (lbl) lbl.textContent = label;
+        if (openLink) openLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(label)}`;
+        tabs.forEach(t => {
+          const on = t === btn;
+          t.classList.toggle('active', on);
+          t.setAttribute('aria-selected', on ? 'true' : 'false');
+          t.style.background = on ? '#172a54' : '#fbf4ec';
+          t.style.color = on ? '#ffffff' : '#172a54';
+          t.style.borderColor = on ? '#172a54' : '#efd9e2';
+        });
+      });
+    });
+  })();
 })();

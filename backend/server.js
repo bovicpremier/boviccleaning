@@ -369,13 +369,13 @@ const DEFAULT_SITE = {
   },
   policies: {
     privacy_intro: 'BOVIC Premier Cleaning & Property Solutions respects your privacy. This Privacy Policy explains what information we collect when you request a quote, book online, or communicate with our Atlanta team.',
-    privacy_collection: 'We collect only the information needed to schedule and deliver your cleaning: your name, phone number, email address, property street address, service area, entry/gate instructions, and booking preferences. Card payments are processed securely by Stripe or PayPal — we never store raw credit card numbers on our servers.',
+    privacy_collection: 'We collect only the information needed to schedule and deliver your cleaning: your name, phone number, email address, property street address, service area, entry/gate instructions, and booking preferences. Online bookings are handled natively on boviccleaning.com/book with transactional emails and PDF invoices sent via Resend. Bookings are currently Pay Later (cash, Zelle, or card on site); we never store raw credit card numbers on our servers.',
     privacy_photos: 'Our cleaners may take brief before-and-after photos strictly for quality assurance, before/after verification reports, and documenting pre-existing wear or damage. Photos are stored privately for operational review and are never posted publicly or on social media without your explicit permission.',
     privacy_security: 'Access to client booking details and entry codes is restricted to authorized Bovic Premier administrators and the cleaner assigned to your appointment. You may request an export, correction, or deletion of your contact records anytime by emailing booking@boviccleaning.com or calling 678-799-4634.',
     terms_booking: 'All published prices are starting rates for homes in typical condition. If a home requires substantially more time due to heavy buildup, undeclared square footage, post-construction dust, or hoarding conditions, our team will confirm an adjusted estimate with you before beginning work.',
     terms_cancellation: 'You may reschedule or cancel free of charge at least 24 hours before your arrival window. Cancellations under 24 hours or lockouts where cleaners wait 15+ minutes without entry access (missing gate codes, unreturned calls, or locked doors) may incur a $50 late-cancellation / lockout fee.',
     terms_guarantee: 'Your satisfaction is guaranteed. If any area on your room-by-room checklist was missed, notify us within 48 hours of service with a quick note or photo and we will return promptly to re-clean the missed spot at no extra charge. Refunds are not issued once a re-clean option is declined.',
-    terms_payment: 'Bookings scheduled online are confirmed via Stripe, PayPal, or approved pay-later agreement. Invoices unpaid 48 hours after completion are subject to late fees and suspension of recurring discounts. Unwarranted payment chargebacks after completed service will be contested with signed/timestamped checklists and verification photos.',
+    terms_payment: 'Bookings scheduled online at boviccleaning.com/book are confirmed immediately by email via Resend along with an official PDF invoice. Bookings are currently Pay Later (cash, Zelle, or card on site after service). Invoices unpaid 48 hours after completion are subject to late fees and suspension of recurring discounts. Unwarranted payment chargebacks after completed service will be contested with signed/timestamped checklists and verification photos.',
     terms_exclusions: 'For team safety and regulatory compliance, cleaners do NOT handle biohazards (blood, bodily fluids, human/pet waste, litter boxes), mold/asbestos remediation, pest infestations, exterior upper-story windows, moving furniture over 30 lbs, climbing ladders higher than a 2-step stool, or dishwashing/heavy clutter organizing unless explicitly agreed.',
     terms_risks: 'Cleaning Risk & Liability Disclosure: (1) Pre-existing Wear & Fragile Surfaces — we are not liable for pre-existing scratches, unsealed marble/granite etching, loose grout/tiles, brittle blinds, unstable shelves, or worn paint/wallpaper. (2) Valuables & Electronics — please secure cash, jewelry, heirlooms, fragile collectibles, firearms, and delicate electronics before arrival. (3) Pets & Home Access — pets anxious around vacuums or new people must be crated or secured; please share accurate alarm/gate codes. (4) Surface & Chemical Compatibility — notify us of specialty finishes or custom cleaners you prefer us to use. (5) Damage Claims — any accidental breakage must be reported within 48 hours; maximum liability is limited to repair/replacement value up to $1,000 or 2x the cleaning fee (whichever is greater) unless covered by general liability insurance.',
   },
@@ -944,6 +944,13 @@ const ALIAS_REDIRECTS = {
   '/reviews': '/about',
   '/service': '/services',
   '/service.html': '/services',
+  '/services/residential': '/residential-cleaning',
+  '/services/house-cleaning': '/house-cleaning',
+  '/services/deep-cleaning': '/residential-cleaning',
+  '/services/office-cleaning': '/office-cleaning',
+  '/services/commercial-cleaning': '/commercial-cleaning',
+  '/services/window-cleaning': '/window-cleaning',
+  '/services/floor-cleaning': '/floor-cleaning',
   '/cleaning-services': '/services',
   '/our-services': '/services',
   '/deep-cleaning': '/residential-cleaning',
@@ -2653,6 +2660,19 @@ async function migrateUnifiedBusinessConfig() {
   console.log('[Migration] Unified business email, hours & service area config');
 }
 
+async function migrateLegalProcessorCopy() {
+  if (SETTINGS_CACHE.get('legal_processors_v1')) return;
+  const cur = getSite();
+  cur.policies = {
+    ...(cur.policies || {}),
+    privacy_collection: DEFAULT_SITE.policies.privacy_collection,
+    terms_payment: DEFAULT_SITE.policies.terms_payment,
+  };
+  await setSetting('site', cur);
+  await setSetting('legal_processors_v1', '1');
+  console.log('[Migration] Updated Privacy & Terms processor copy to match native /book + Resend + Pay Later');
+}
+
 async function startServer() {
   await db.init();
   await loadSettingsCache();
@@ -2660,6 +2680,7 @@ async function startServer() {
   await migrateCleaningOnlyAndSouthAtlanta();
   await migrateNewYear2027Promo();
   await migrateUnifiedBusinessConfig();
+  await migrateLegalProcessorCopy();
   JWT_SECRET = await resolveJwtSecret();
   refreshStripeRuntime();
   await catalog.init();

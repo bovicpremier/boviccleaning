@@ -5761,3 +5761,39 @@
 
 
 /* The End */
+
+/* BOVIC_DESKTOP_NAV_1024 */
+.main-menu__nav-sidebar-icon,
+.navSidebar-button {
+  display: none !important;
+}
+@media (min-width: 1024px) {
+  .main-menu .mobile-nav__toggler,
+  .main-menu-two .mobile-nav__toggler,
+  .stricky-header .mobile-nav__toggler {
+    display: none !important;
+  }
+  .main-menu .main-menu__list,
+  .main-menu-two .main-menu__list,
+  .stricky-header .main-menu__list {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+  }
+  .main-menu .main-menu__list > li,
+  .main-menu-two .main-menu__list > li {
+    white-space: nowrap !important;
+  }
+}
+@media (max-width: 1023px) {
+  .main-menu .main-menu__list,
+  .main-menu-two .main-menu__list {
+    display: none !important;
+  }
+  .main-menu .mobile-nav__toggler,
+  .main-menu-two .mobile-nav__toggler {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+  }
+}

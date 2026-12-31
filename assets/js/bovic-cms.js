@@ -316,36 +316,19 @@
   })();
 
   function buildStaticFallback() {
-    const m = new Date().getMonth() + 1;
-    let activePromo = null;
-    if (false && m === 11) {
-      activePromo = {
-        key: 'black_november',
-        theme: 'black_november',
-        enabled: true,
-        badge: 'BLACK NOVEMBER SALE',
-        title: '20% OFF Deep Clean & Move-In / Move-Out Cleanings',
-        subtitle: 'Limited-time November savings across Peachtree City, Sharpsburg, Newnan & Fayetteville.',
-        promo_code: 'BLACKNOV20',
-        discount_percent: 20,
-        cta_text: 'Claim 20% Off',
-        end_date: '2026-11-30',
-      };
-    } else if (false && m === 12) {
-      activePromo = {
-        key: 'christmas_december',
-        theme: 'christmas',
-        enabled: true,
-        decorations: true,
-        badge: 'CHRISTMAS & HOLIDAY SPECIAL',
-        title: '15% OFF Holiday & Christmas Guest-Ready Cleaning',
-        subtitle: 'Sparkling kitchens, baths & living areas before family and holiday guests arrive.',
-        promo_code: 'XMAS15',
-        discount_percent: 15,
-        cta_text: 'Book Holiday Clean',
-        end_date: '2026-12-31',
-      };
-    }
+    const activePromo = {
+      key: 'new_year',
+      theme: 'new_year',
+      enabled: true,
+      badge: 'NEW YEAR 2027 SPECIAL',
+      title: 'Start the New Year Fresh — 20% OFF Every Cleaning Service',
+      subtitle: 'Valid on Standard, Deep, Move-In/Out, Airbnb & Commercial cleans across Peachtree City, Sharpsburg, Newnan & Fayetteville.',
+      promo_code: 'NEWYEAR20',
+      discount_percent: 20,
+      cta_text: 'Claim 20% Off',
+      end_date: '2027-01-31',
+      applies_to_labels: 'All Cleaning Services',
+    };
     return {
       site: {
         company_name: 'BOVIC Premier Cleaning & Property Solutions',
@@ -627,28 +610,31 @@
         });
       }
 
-      // 9. Seasonal Promo Plugin: Top Ribbon + Floating Black Icon Widget & Deal Card
+      // 9. Seasonal Promo Plugin: Sleek Top Ribbon + Floating New Year Sticker & Deal Card
       const promo = data.activePromo;
-      const onAdmin = /\/admin(\.html)?$/i.test(location.pathname);
+      const onAdmin = /\/(admin|worker)(\.html)?$/i.test(location.pathname);
       if (promo && !onAdmin && !document.getElementById('bovic-promo-bar')) {
         const isXmas = promo.theme === 'christmas';
+        const isNewYear = promo.theme === 'new_year';
         const dismissKey = `bovic_promo_dismiss_${promo.key}_${promo.promo_code}`;
         let dismissed = false;
         try { dismissed = sessionStorage.getItem(dismissKey) === '1'; } catch {}
         if (!dismissed) {
           const bar = document.createElement('div');
           bar.id = 'bovic-promo-bar';
-          bar.style.cssText = isXmas
-            ? 'background:linear-gradient(90deg,#172a54 0%,#7a1622 50%,#172a54 100%);color:#fff;padding:10px 14px;border-bottom:2px solid #d92f78;font-family:Poppins,sans-serif;font-size:13px;position:relative;z-index:9998;'
-            : 'background:linear-gradient(90deg,#0b0d10 0%,#181c20 55%,#172a54 100%);color:#fff;padding:10px 14px;border-bottom:2px solid #d92f78;font-family:Poppins,sans-serif;font-size:13px;position:relative;z-index:9998;';
+          bar.style.cssText = isNewYear
+            ? 'background:linear-gradient(90deg,#0f1f42 0%,#172a54 45%,#281b4b 78%,#172a54 100%);color:#fff;padding:10px 14px;border-bottom:2px solid #ec2088;font-family:Poppins,sans-serif;font-size:13px;position:relative;z-index:9998;box-shadow:0 4px 18px rgba(15,31,66,.28);'
+            : isXmas
+              ? 'background:linear-gradient(90deg,#172a54 0%,#7a1622 50%,#172a54 100%);color:#fff;padding:10px 14px;border-bottom:2px solid #d92f78;font-family:Poppins,sans-serif;font-size:13px;position:relative;z-index:9998;'
+              : 'background:linear-gradient(90deg,#0b0d10 0%,#181c20 55%,#172a54 100%);color:#fff;padding:10px 14px;border-bottom:2px solid #d92f78;font-family:Poppins,sans-serif;font-size:13px;position:relative;z-index:9998;';
 
           const inner = document.createElement('div');
           inner.style.cssText = 'max-width:1280px;margin:0 auto;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;padding-right:28px;';
 
           const badge = document.createElement('span');
-          badge.style.cssText = isXmas
-            ? 'background:#d92f78;color:#172a54;font-weight:700;padding:2px 10px;border-radius:999px;font-size:11px;letter-spacing:.04em;'
-            : 'background:#d92f78;color:#0b0d10;font-weight:700;padding:2px 10px;border-radius:999px;font-size:11px;letter-spacing:.04em;';
+          badge.style.cssText = isNewYear
+            ? 'background:linear-gradient(135deg,#f5c84c,#ffd970);color:#172a54;font-weight:800;padding:3px 11px;border-radius:999px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;'
+            : 'background:#d92f78;color:#ffffff;font-weight:700;padding:2px 10px;border-radius:999px;font-size:11px;letter-spacing:.04em;';
           badge.textContent = promo.badge || 'SPECIAL OFFER';
 
           const msg = document.createElement('span');
@@ -658,7 +644,7 @@
           const cta = document.createElement('a');
           cta.href = promo.promo_code ? `/book?promo=${encodeURIComponent(promo.promo_code)}` : '/book';
           cta.textContent = promo.cta_text || 'Book Now';
-          cta.style.cssText = 'background:#d92f78;color:#0b0d10;font-weight:700;padding:4px 12px;border-radius:999px;text-decoration:none;font-size:12px;white-space:nowrap;';
+          cta.style.cssText = 'background:#ec2088;color:#ffffff;font-weight:700;padding:5px 14px;border-radius:999px;text-decoration:none;font-size:12px;white-space:nowrap;box-shadow:0 3px 10px rgba(236,32,136,.35);';
 
           const closeBtn = document.createElement('button');
           closeBtn.type = 'button';
@@ -715,18 +701,18 @@
             svg.setAttribute('viewBox', '0 0 24 24');
             svg.setAttribute('width', '20');
             svg.setAttribute('height', '20');
-            svg.setAttribute('fill', 'none');
-            svg.setAttribute('stroke', '#d92f78');
+            svg.setAttribute('fill', isNewYear ? '#f5c84c' : 'none');
+            svg.setAttribute('stroke', isNewYear ? '#f5c84c' : '#d92f78');
             svg.setAttribute('stroke-width', '2');
             svg.setAttribute('stroke-linecap', 'round');
             svg.setAttribute('stroke-linejoin', 'round');
             svg.setAttribute('aria-hidden', 'true');
             const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-            if (isXmas) {
-              // Festive Gift Box Icon
+            if (isNewYear) {
+              p.setAttribute('d', 'M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4L12 2z');
+            } else if (isXmas) {
               p.setAttribute('d', 'M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z');
             } else {
-              // Black Friday / Black November Tag Icon
               p.setAttribute('d', 'M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z');
               const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
               dot.setAttribute('cx', '7');
@@ -751,25 +737,33 @@
             'display:inline-flex',
             'align-items:center',
             'gap:9px',
-            'padding:9px 14px 9px 10px',
+            'padding:8px 15px 8px 9px',
             'border-radius:999px',
-            'border:2px solid #d92f78',
-            isXmas ? 'background:linear-gradient(135deg,#172a54 0%,#6e1420 100%)' : 'background:linear-gradient(135deg,#090a0c 0%,#1d2126 100%)',
+            isNewYear ? 'border:2px solid #f5c84c' : 'border:2px solid #d92f78',
+            isNewYear
+              ? 'background:linear-gradient(135deg,#172a54 0%,#261e52 60%,#ec2088 140%)'
+              : isXmas
+                ? 'background:linear-gradient(135deg,#172a54 0%,#6e1420 100%)'
+                : 'background:linear-gradient(135deg,#090a0c 0%,#1d2126 100%)',
             'color:#ffffff',
             'cursor:pointer',
             'font-family:Poppins,sans-serif',
           ].join(';');
 
           const iconCircle = document.createElement('span');
-          iconCircle.style.cssText = 'width:32px;height:32px;border-radius:50%;background:#000;border:1px solid rgba(217,47,120,.5);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;';
+          iconCircle.style.cssText = isNewYear
+            ? 'width:32px;height:32px;border-radius:50%;background:rgba(245,200,76,.14);border:1px solid rgba(245,200,76,.55);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;'
+            : 'width:32px;height:32px;border-radius:50%;background:#000;border:1px solid rgba(217,47,120,.5);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;';
           iconCircle.appendChild(makeIconSvg());
 
           const textWrap = document.createElement('span');
           textWrap.className = 'bovic-fab-text';
           textWrap.style.cssText = 'display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;text-align:left;';
           const topLbl = document.createElement('span');
-          topLbl.style.cssText = 'font-size:10px;font-weight:700;letter-spacing:.06em;color:#d92f78;text-transform:uppercase;';
-          topLbl.textContent = isXmas ? 'Holiday Deal' : 'Black Nov';
+          topLbl.style.cssText = isNewYear
+            ? 'font-size:10px;font-weight:800;letter-spacing:.07em;color:#f5c84c;text-transform:uppercase;'
+            : 'font-size:10px;font-weight:700;letter-spacing:.06em;color:#d92f78;text-transform:uppercase;';
+          topLbl.textContent = isNewYear ? 'New Year' : isXmas ? 'Holiday Deal' : 'Special Offer';
           const botLbl = document.createElement('span');
           botLbl.style.cssText = 'font-size:12px;font-weight:700;color:#ffffff;';
           botLbl.textContent = promo.discount_percent ? `${promo.discount_percent}% OFF` : 'Special';

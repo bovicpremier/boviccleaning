@@ -381,9 +381,21 @@ const DEFAULT_SITE = {
   },
   logo_version: 5,
   plugins: {
-    black_november: {
+    new_year: {
       enabled: true,
-      mode: 'auto',
+      mode: 'on',
+      badge: 'NEW YEAR 2027 SPECIAL',
+      title: 'Start the New Year Fresh — 20% OFF Every Cleaning Service',
+      subtitle: 'Valid on Standard, Deep, Move-In/Out, Airbnb & Commercial cleans across Peachtree City, Sharpsburg, Newnan & Fayetteville.',
+      promo_code: 'NEWYEAR20',
+      discount_percent: 20,
+      cta_text: 'Claim 20% Off',
+      end_date: '2027-01-31',
+      applies_to: [],
+    },
+    black_november: {
+      enabled: false,
+      mode: 'off',
       badge: 'BLACK NOVEMBER SALE',
       title: '20% OFF Deep Clean & Move-In / Move-Out Cleanings',
       subtitle: 'Limited-time November savings across Peachtree City, Sharpsburg, Newnan & Fayetteville.',
@@ -394,8 +406,8 @@ const DEFAULT_SITE = {
       applies_to: ['deep', 'move'],
     },
     christmas_december: {
-      enabled: true,
-      mode: 'auto',
+      enabled: false,
+      mode: 'off',
       badge: 'CHRISTMAS & HOLIDAY SPECIAL',
       title: '15% OFF Holiday & Christmas Guest-Ready Cleaning',
       subtitle: 'Sparkling kitchens, baths & living areas before family and holiday guests arrive.',
@@ -404,7 +416,7 @@ const DEFAULT_SITE = {
       cta_text: 'Book Holiday Clean',
       end_date: '2026-12-31',
       applies_to: ['standard', 'deep', 'move', 'airbnb'],
-      decorations: true, // twinkling lights, snow & Santa hat on the logo while active
+      decorations: false,
     },
   },
   seo: {
@@ -458,6 +470,7 @@ function getSite() {
       about: { ...base.about, ...(parsed.about || {}) },
       policies: { ...base.policies, ...(parsed.policies || {}) },
       plugins: {
+        new_year: { ...base.plugins.new_year, ...((parsed.plugins && parsed.plugins.new_year) || {}) },
         black_november: { ...base.plugins.black_november, ...((parsed.plugins && parsed.plugins.black_november) || {}) },
         christmas_december: { ...base.plugins.christmas_december, ...((parsed.plugins && parsed.plugins.christmas_december) || {}) },
       },
@@ -497,12 +510,16 @@ function serviceLabelsFor(keys) {
 
 function resolveActivePromo(site = getSite(), now = new Date()) {
   const plg = (site && site.plugins) || {};
+  const ny = plg.new_year;
   const dec = plg.christmas_december;
   const nov = plg.black_november;
   const decorate = (key, theme, cfg) => ({
     key, theme, ...cfg,
-    applies_to_labels: serviceLabelsFor(cfg.applies_to),
+    applies_to_labels: (Array.isArray(cfg.applies_to) && cfg.applies_to.length)
+      ? serviceLabelsFor(cfg.applies_to)
+      : 'All Cleaning Services',
   });
+  if (ny && isPluginActiveForMonth(ny, 1, now)) return decorate('new_year', 'new_year', ny);
   // Explicit force-on wins over auto-month so Admin can preview December anytime (end dates still apply)
   const decForced = dec && dec.mode === 'on' && isPluginActiveForMonth(dec, 12, now);
   const novForced = nov && nov.mode === 'on' && isPluginActiveForMonth(nov, 11, now);
@@ -519,6 +536,7 @@ function validatePromoCode(codeInput, baseCents, serviceKey, site = getSite(), n
   if (!code || baseCents == null || baseCents <= 0) return null;
   const plg = (site && site.plugins) || {};
   const candidates = [
+    { key: 'new_year', month: 1, cfg: plg.new_year },
     { key: 'black_november', month: 11, cfg: plg.black_november },
     { key: 'christmas_december', month: 12, cfg: plg.christmas_december },
   ];
@@ -2523,11 +2541,26 @@ async function migrateCleaningOnlyAndSouthAtlanta() {
   console.log('[Migration] Updated saved site settings to cleaning-only + Peachtree City/Sharpsburg/Newnan/Fayetteville & official circular logo');
 }
 
+async function migrateNewYear2027Promo() {
+  if (SETTINGS_CACHE.get('promo_newyear20_v1')) return;
+  const cur = getSite();
+  cur.plugins = {
+    ...(cur.plugins || {}),
+    new_year: { ...DEFAULT_SITE.plugins.new_year },
+    black_november: { ...(cur.plugins && cur.plugins.black_november ? cur.plugins.black_november : DEFAULT_SITE.plugins.black_november), enabled: false, mode: 'off' },
+    christmas_december: { ...(cur.plugins && cur.plugins.christmas_december ? cur.plugins.christmas_december : DEFAULT_SITE.plugins.christmas_december), enabled: false, mode: 'off', decorations: false },
+  };
+  await setSetting('site', cur);
+  await setSetting('promo_newyear20_v1', '1');
+  console.log('[Migration] Activated NEWYEAR20 (20% off all cleaning services) & switched off Black Nov / Christmas decorations');
+}
+
 async function startServer() {
   await db.init();
   await loadSettingsCache();
   await migrateRebrandPropertySolutions();
   await migrateCleaningOnlyAndSouthAtlanta();
+  await migrateNewYear2027Promo();
   JWT_SECRET = await resolveJwtSecret();
   refreshStripeRuntime();
   await catalog.init();

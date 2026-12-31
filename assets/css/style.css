@@ -31042,10 +31042,10 @@ img[src*="bovic-logo"] {
   right: 16px !important;
   z-index: 9990 !important;
 }
-/* Compact bottom-right promo pill (left of scroll-to-top): zero overlap with chat-icon or left-aligned Book CTA */
+/* Compact bottom-right promo pill (120px from right edge, clear of rotated scroll-to-top, chat-icon, and Book CTA) */
 #bovic-promo-fab {
   left: auto !important;
-  right: 72px !important;
+  right: 124px !important;
   bottom: 20px !important;
   width: auto !important;
   max-width: 220px !important;
@@ -31066,7 +31066,7 @@ img[src*="bovic-logo"] {
     bottom: 16px !important;
   }
   .scroll-to-top {
-    bottom: 72px !important;
+    bottom: 165px !important;
     right: 14px !important;
   }
 }

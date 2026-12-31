@@ -18,6 +18,36 @@
     availability: { blockedDates: [], bookedSlots: {}, closedSlots: {}, timeSlots: ['08:00 AM', '10:30 AM', '01:00 PM', '03:30 PM'], maxPerSlot: 2 }
   };
 
+  const DEFAULT_CATALOG = {
+    freqLabels: { biweekly: 'Every 2 weeks', weekly: 'Weekly (save ~15%)', onetime: 'One-time' },
+    services: {
+      standard: { label: 'Standard Home Cleaning', short: 'Standard Home', desc: 'Regular upkeep', sizes: { cozy: 'Cozy · Studio–2 bed', family: 'Family · 3 bed / 2 bath', estate: 'Estate · 4+ bed' }, prices: { biweekly: { cozy: 15000, family: 19000, estate: 24000 }, weekly: { cozy: 13000, family: 16000, estate: 20500 } } },
+      deep: { label: 'Deep Cleaning', short: 'Deep Cleaning', desc: 'Top-to-bottom reset', sizes: { cozy: 'Cozy · Studio–2 bed', family: 'Family · 3 bed / 2 bath', estate: 'Estate · 4+ bed' }, prices: { onetime: { cozy: 28000, family: 38000, estate: 48000 } } },
+      move: { label: 'Move-In / Move-Out', short: 'Move-In / Out', desc: 'Empty-home detailing', sizes: { cozy: 'Cozy · Studio–2 bed', family: 'Family · 3 bed / 2 bath', estate: 'Estate · 4+ bed' }, prices: { onetime: { cozy: 35000, family: 46000, estate: 58000 } } },
+      airbnb: { label: 'Airbnb Turnover', short: 'Airbnb Turnover', desc: 'Fast guest reset', sizes: { cozy: 'Cozy · Studio–2 bed', family: 'Family · 3 bed / 2 bath', estate: 'Estate · 4+ bed' }, prices: { onetime: { cozy: 9500, family: 14000, estate: null } } },
+      office: { label: 'Office & Commercial', short: 'Office & Commercial', desc: 'Free estimate', quoteOnly: true, sizes: { cozy: 'Small office / studio', family: 'Medium office', estate: 'Large office / retail' }, prices: { onetime: { cozy: null, family: null, estate: null } } },
+      post_construction: { label: 'Post-Construction', short: 'Post-Construction', desc: 'Free estimate', quoteOnly: true, sizes: { cozy: 'Cozy · Studio–2 bed', family: 'Family · 3 bed / 2 bath', estate: 'Estate · 4+ bed' }, prices: { onetime: { cozy: null, family: null, estate: null } } },
+    },
+  };
+
+  function applyUrlParamsToState() {
+    if (!state.catalog || !state.catalog.services) return;
+    const svcParam = (params.get('service') || '').trim().toLowerCase();
+    if (svcParam && state.catalog.services[svcParam]) state.service = svcParam;
+    const sizeMap = { '1br': 'cozy', '2br': 'cozy', cozy: 'cozy', '3br': 'family', family: 'family', '4br': 'estate', '5br': 'estate', estate: 'estate' };
+    const sizeParam = sizeMap[(params.get('size') || '').trim().toLowerCase()] || (params.get('size') || '').trim().toLowerCase();
+    if (sizeParam && state.catalog.services[state.service].sizes[sizeParam]) state.size = sizeParam;
+    const freqMap = { biweekly: 'biweekly', 'bi-weekly': 'biweekly', every2weeks: 'biweekly', monthly: 'biweekly', weekly: 'weekly', onetime: 'onetime', one_time: 'onetime', 'one-time': 'onetime' };
+    const rawFreq = (params.get('freq') || params.get('frequency') || '').trim().toLowerCase();
+    const freqParam = freqMap[rawFreq] || rawFreq;
+    if (freqParam && state.catalog.services[state.service].prices[freqParam]) {
+      state.freq = freqParam;
+    } else {
+      const availFreqs = Object.keys(state.catalog.services[state.service].prices);
+      if (!availFreqs.includes(state.freq)) state.freq = availFreqs[0];
+    }
+  }
+
   const params = new URLSearchParams(window.location.search);
 
   function esc(v) {
@@ -495,7 +525,7 @@
             <i class="fas fa-external-link-alt"></i>Pay $${esc(data.amount)} via ${esc(label)}
           </a>
           <p class="small text-muted mb-3">Once completed, our team will confirm your booking and assign your cleaning pro.</p>
-          <a href="index.html" class="btn btn-outline-dark rounded-pill px-4">Back to Website</a>
+          <a href="/" class="btn btn-outline-dark rounded-pill px-4">Back to Website</a>
         </div>`;
       } else if (data.mode === 'quote') {
         box.innerHTML = `<div class="status-banner">
@@ -503,7 +533,7 @@
           <h2 class="fw-bold">Free Estimate Request Received!</h2>
           <p class="text-muted">Booking code: <strong>${esc(data.bookingCode)}</strong> for <strong>${esc(payload.cleaning_date)} at ${esc(payload.time_slot)}</strong>.</p>
           <p class="small text-muted">We've sent a confirmation email to <strong>${esc(payload.customer_email)}</strong> and will reply with your exact custom quote, usually within one business day.</p>
-          <a href="index.html" class="btn btn-dark rounded-pill px-4 mt-2">Back to Website</a>
+          <a href="/" class="btn btn-dark rounded-pill px-4 mt-2">Back to Website</a>
         </div>`;
       } else {
         box.innerHTML = `<div class="status-banner">
@@ -511,7 +541,7 @@
           <h2 class="fw-bold">Booking Confirmed (Pay Later)!</h2>
           <p class="text-muted">Booking code: <strong>${esc(data.bookingCode)}</strong> for <strong>${esc(payload.cleaning_date)} at ${esc(payload.time_slot)}</strong>.</p>
           <p class="small text-muted">We sent your confirmation email and scheduled 24-hour &amp; 2-hour reminders.</p>
-          <a href="index.html" class="btn btn-dark rounded-pill px-4 mt-2">Back to Website</a>
+          <a href="/" class="btn btn-dark rounded-pill px-4 mt-2">Back to Website</a>
         </div>`;
       }
     } catch (err) {
@@ -542,6 +572,11 @@
     const handled = await handleReturnStatus();
     if (handled) return;
 
+    // Immediately initialize catalog & URL selection so booking summary price matches URL on first paint
+    state.catalog = DEFAULT_CATALOG;
+    applyUrlParamsToState();
+    renderChoices();
+
     let cfg = null;
     try {
       const res = await fetch('/api/public/config');
@@ -549,26 +584,13 @@
     } catch {}
 
     if (!cfg || !cfg.catalog) {
-      // Graceful fallback when opened on static GitHub Pages without the Node backend running
-      const m = new Date().getMonth() + 1;
       cfg = {
         timeSlots: ['08:00 AM', '10:30 AM', '01:00 PM', '03:30 PM'],
         maxPerSlot: 2,
         paymentMethods: [{ key: 'later', label: 'Request Booking by Phone / Email', desc: 'Online checkout requires Node server — call 678-799-4634', icon: 'fas fa-phone' }],
         demoMode: false,
-        activePromo: m === 11
-          ? { key: 'black_november', badge: 'BLACK NOVEMBER SALE', promo_code: 'BLACKNOV20', discount_percent: 20 }
-          : (m === 12 ? { key: 'christmas_december', badge: 'CHRISTMAS & HOLIDAY SPECIAL', promo_code: 'XMAS15', discount_percent: 15 } : null),
-        catalog: {
-          freqLabels: { biweekly: 'Every 2 weeks', weekly: 'Weekly (-15%)', onetime: 'One-Time Clean' },
-          services: {
-            standard: { label: 'Standard Home Cleaning', short: 'Standard Home', desc: 'Regular upkeep', sizes: { cozy: 'Cozy · Studio–2 bed', family: 'Family · 3 bed / 2 bath', estate: 'Estate · 4+ bed' }, prices: { biweekly: { cozy: 15000, family: 19000, estate: 24000 }, weekly: { cozy: 13000, family: 16000, estate: 20500 } } },
-            deep: { label: 'Deep Clean', short: 'Deep Clean', desc: 'Top-to-bottom reset', sizes: { cozy: 'Cozy · Studio–2 bed', family: 'Family · 3 bed / 2 bath', estate: 'Estate · 4+ bed' }, prices: { onetime: { cozy: 25000, family: 32000, estate: 42000 } } },
-            move: { label: 'Move-In / Move-Out Cleaning', short: 'Move-In / Move-Out', desc: 'Empty-home turnover clean', sizes: { cozy: 'Cozy · Studio–2 bed', family: 'Family · 3 bed / 2 bath', estate: 'Estate · 4+ bed' }, prices: { onetime: { cozy: 30000, family: 38000, estate: 48000 } } },
-            airbnb: { label: 'Airbnb / Short-Term Rental Turnover', short: 'Airbnb Turnover', desc: 'Linen reset & staging', sizes: { cozy: 'Cozy · Studio–2 bed', family: 'Family · 3 bed / 2 bath', estate: 'Estate · 4+ bed' }, prices: { onetime: { cozy: 14000, family: 18000, estate: null } } },
-            office: { label: 'Commercial / Office Cleaning', short: 'Office Cleaning', desc: 'Custom workplace care', sizes: { cozy: 'Small Office (<2,000 sq ft)', family: 'Mid Office (2k–5k sq ft)', estate: 'Large Facility (5,000+ sq ft)' }, prices: { onetime: { cozy: null, family: null, estate: null } } },
-          },
-        },
+        activePromo: { key: 'new_year', badge: 'NEW YEAR 2027 SPECIAL', promo_code: 'NEWYEAR20', discount_percent: 20, applies_to_labels: 'All Cleaning Services' },
+        catalog: DEFAULT_CATALOG,
       };
       const bv = document.getElementById('booking-view');
       if (bv) {
@@ -587,9 +609,7 @@
     state.availability.timeSlots = cfg.timeSlots;
     state.availability.maxPerSlot = cfg.maxPerSlot;
 
-    if (params.get('service') && state.catalog.services[params.get('service')]) state.service = params.get('service');
-    if (params.get('size') && state.catalog.services[state.service].sizes[params.get('size')]) state.size = params.get('size');
-    if (params.get('freq') && state.catalog.services[state.service].prices[params.get('freq')]) state.freq = params.get('freq');
+    applyUrlParamsToState();
 
     if (state.activePromo && state.activePromo.promo_code) {
       const chip = document.getElementById('active-promo-chip');

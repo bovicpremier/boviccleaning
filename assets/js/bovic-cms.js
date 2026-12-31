@@ -189,9 +189,9 @@
       .bovic-call-btn{display:none}
       @media (max-width:1199px){
         .bovic-call-btn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;
-          background:#d92f78;color:#172a54!important;font-size:17px;margin-right:14px;vertical-align:middle;flex:0 0 auto;
+          background:#c91871;color:#ffffff!important;font-size:17px;margin-right:14px;vertical-align:middle;flex:0 0 auto;
           box-shadow:0 4px 12px rgba(0,0,0,.18);animation:bovicRing 4s ease-in-out 2s infinite}
-        .bovic-call-btn:hover{color:#172a54}
+        .bovic-call-btn:hover{color:#ffffff}
       }
       @keyframes bovicRing{0%,86%,100%{transform:rotate(0)}88%{transform:rotate(-14deg)}90%{transform:rotate(14deg)}92%{transform:rotate(-10deg)}94%{transform:rotate(8deg)}}
       @media (prefers-reduced-motion:reduce){.bovic-call-btn{animation:none}}`;
@@ -233,7 +233,7 @@
       #bovic-app-banner img{width:46px;height:46px;border-radius:12px;background:#fff;flex:0 0 auto}
       #bovic-app-banner .t{flex:1;min-width:0;font-size:13.5px;line-height:1.35}
       #bovic-app-banner .t strong{display:block;font-size:15px;color:#d92f78;margin-bottom:2px}
-      #bovic-app-banner .go{background:#d92f78;color:#172a54;border:0;border-radius:999px;padding:9px 16px;font-weight:700;font-size:14px;cursor:pointer;flex:0 0 auto}
+      #bovic-app-banner .go{background:#c91871;color:#ffffff;border:0;border-radius:999px;padding:9px 16px;font-weight:700;font-size:14px;cursor:pointer;flex:0 0 auto}
       #bovic-app-banner .x{background:none;border:0;color:#f6cfdd;font-size:22px;line-height:1;padding:4px 6px;cursor:pointer;flex:0 0 auto}
       #bovic-app-banner .ios{display:none;font-size:13px;margin-top:6px;color:#e8f1ee}
       #bovic-app-banner.ios-help .ios{display:block}
@@ -335,8 +335,9 @@
         tagline: 'A Cleaner Home. A Brighter Life.',
         phone: '678-799-4634',
         booking_email: 'booking@boviccleaning.com',
-        info_email: 'info@boviccleaning.com',
-        service_areas: 'Peachtree City, Sharpsburg, Newnan, Fayetteville & nearby communities',
+        info_email: 'booking@boviccleaning.com',
+        hours: 'Mon–Sat: 8:00 AM – 6:00 PM ET (Closed Sunday)',
+        service_areas: 'Peachtree City, Sharpsburg, Newnan, Fayetteville & nearby Atlanta communities',
         social: {},
       },
       catalog: null,

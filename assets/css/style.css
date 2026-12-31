@@ -30943,3 +30943,138 @@ img[src*="bovic-logo"] {
     font-size: 10px !important;
   }
 }
+
+/* ============================================================
+   BOVIC LAYOUT, BADGE OVERLAP, DESKTOP NAV & A11Y CONTRAST FIXES
+   ============================================================ */
+/* Desktop nav: prevent wrapping or crowding between 1200px and 1440px */
+@media (min-width: 1200px) {
+  .main-menu .main-menu__list,
+  .main-menu-two .main-menu__list {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 0 !important;
+  }
+  .main-menu .main-menu__list > li,
+  .main-menu-two .main-menu__list > li {
+    white-space: nowrap !important;
+  }
+  .main-menu .main-menu__list > li + li {
+    margin-left: 24px !important;
+  }
+  .main-menu-two .main-menu__list > li + li {
+    margin-left: 20px !important;
+  }
+  .main-menu__wrapper-inner,
+  .main-menu-two__wrapper-inner {
+    flex-wrap: nowrap !important;
+    gap: 16px;
+  }
+  .main-menu__right,
+  .main-menu-two__right {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+  }
+}
+@media (min-width: 1200px) and (max-width: 1380px) {
+  .main-menu .main-menu__list > li + li,
+  .main-menu-two .main-menu__list > li + li {
+    margin-left: 14px !important;
+  }
+  .main-menu .main-menu__list > li > a,
+  .main-menu-two .main-menu__list > li > a {
+    font-size: 14.5px !important;
+  }
+  .main-menu__btn-box .thm-btn,
+  .main-menu-two__btn-box .thm-btn {
+    padding: 11px 18px !important;
+    font-size: 14px !important;
+  }
+}
+
+/* Badge overlap prevention: pricing badge, slider discount badge, about experience badge, floating promo pill vs scroll-to-top */
+.pricing-one__single {
+  position: relative;
+  overflow: visible !important;
+}
+.pricing-one__badge {
+  position: relative !important;
+  display: inline-block !important;
+  top: auto !important;
+  right: auto !important;
+  margin-bottom: 10px !important;
+  z-index: 3;
+}
+.main-slider__discount-box {
+  z-index: 4 !important;
+  pointer-events: none;
+}
+@media (max-width: 991px) {
+  .about-one__experience-box {
+    position: relative !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    margin: 16px auto 0 !important;
+  }
+  .main-slider__discount-box {
+    display: none !important;
+  }
+}
+.scroll-to-top {
+  bottom: 24px !important;
+  right: 22px !important;
+  z-index: 9990 !important;
+}
+#bovic-promo-fab {
+  bottom: 84px !important;
+  right: 20px !important;
+}
+
+/* Accessibility: high-contrast buttons, visible focus rings, screen-reader utility */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #29c5e0 !important;
+  outline-offset: 2px !important;
+}
+.bovic-call-btn,
+#bovic-app-banner .go {
+  color: #ffffff !important;
+}
+.thm-btn {
+  color: #ffffff !important;
+}
+/* FAQ accessible button reset inside accordion */
+.faq-page .accrodion-title button.faq-toggle-btn {
+  all: unset;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 600;
+  color: inherit;
+  line-height: 1.4;
+}
+.faq-page .accrodion-title button.faq-toggle-btn:focus-visible {
+  outline: 3px solid #29c5e0 !important;
+  outline-offset: 4px !important;
+  border-radius: 6px;
+}

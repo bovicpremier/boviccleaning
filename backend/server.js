@@ -347,9 +347,9 @@ const DEFAULT_SITE = {
   tagline: 'A Cleaner Home. A Brighter Life.',
   phone: '678-799-4634',
   booking_email: 'booking@boviccleaning.com',
-  info_email: 'info@boviccleaning.com',
-  service_areas: 'Peachtree City, Sharpsburg, Newnan, Fayetteville & nearby communities',
-  hours: 'Mon - Sat : 8am to 6pm',
+  info_email: 'booking@boviccleaning.com',
+  service_areas: 'Peachtree City, Sharpsburg, Newnan, Fayetteville & nearby Atlanta communities',
+  hours: 'Mon–Sat: 8:00 AM – 6:00 PM ET (Closed Sunday)',
   copyright_text: '© 2026 BOVIC Premier Cleaning & Property Solutions. All Rights Reserved.',
   footer_about: 'BOVIC Premier Cleaning & Property Solutions provides licensed, bonded & insured residential, deep, move-in/move-out, Airbnb, office, post-construction, and window & carpet cleaning across Peachtree City, Sharpsburg, Newnan, Fayetteville & nearby Atlanta communities.',
   social: { facebook: '', instagram: '', twitter: '', linkedin: '', pinterest: '', tiktok: '', youtube: '', google_business: '' },
@@ -371,7 +371,7 @@ const DEFAULT_SITE = {
     privacy_intro: 'BOVIC Premier Cleaning & Property Solutions respects your privacy. This Privacy Policy explains what information we collect when you request a quote, book online, or communicate with our Atlanta team.',
     privacy_collection: 'We collect only the information needed to schedule and deliver your cleaning: your name, phone number, email address, property street address, service area, entry/gate instructions, and booking preferences. Card payments are processed securely by Stripe or PayPal — we never store raw credit card numbers on our servers.',
     privacy_photos: 'Our cleaners may take brief before-and-after photos strictly for quality assurance, before/after verification reports, and documenting pre-existing wear or damage. Photos are stored privately for operational review and are never posted publicly or on social media without your explicit permission.',
-    privacy_security: 'Access to client booking details and entry codes is restricted to authorized Bovic Premier administrators and the cleaner assigned to your appointment. You may request an export, correction, or deletion of your contact records anytime by emailing info@boviccleaning.com or calling 678-799-4634.',
+    privacy_security: 'Access to client booking details and entry codes is restricted to authorized Bovic Premier administrators and the cleaner assigned to your appointment. You may request an export, correction, or deletion of your contact records anytime by emailing booking@boviccleaning.com or calling 678-799-4634.',
     terms_booking: 'All published prices are starting rates for homes in typical condition. If a home requires substantially more time due to heavy buildup, undeclared square footage, post-construction dust, or hoarding conditions, our team will confirm an adjusted estimate with you before beginning work.',
     terms_cancellation: 'You may reschedule or cancel free of charge at least 24 hours before your arrival window. Cancellations under 24 hours or lockouts where cleaners wait 15+ minutes without entry access (missing gate codes, unreturned calls, or locked doors) may incur a $50 late-cancellation / lockout fee.',
     terms_guarantee: 'Your satisfaction is guaranteed. If any area on your room-by-room checklist was missed, notify us within 48 hours of service with a quick note or photo and we will return promptly to re-clean the missed spot at no extra charge. Refunds are not issued once a re-clean option is declined.',
@@ -887,24 +887,68 @@ app.use((req, res, next) => {
     p.startsWith('/assets/inc') ||
     p.startsWith('/node_modules') ||
     p === '/nullphpscript.com.html' ||
+    DEMO_PAGE_RE.test(path.basename(p)) ||
     /\.(php|db|sqlite|sqlite3|wal|shm|log|py|sh|md|env|ini|sql|txt)$/.test(p)
   ) {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    const notFoundPath = path.join(path.resolve(__dirname, '..'), '404.html');
+    if (fs.existsSync(notFoundPath)) return res.status(404).sendFile(notFoundPath);
     return res.status(404).end();
   }
   next();
 });
 
-// Placeholder-content pages → About (302, so they can be re-enabled later without browsers caching the redirect)
-app.get(HIDDEN_PAGES.flatMap(p => ['/' + p, '/' + p.replace(/\.html$/i, '')]), (req, res) => res.redirect(302, '/about'));
+// Placeholder-content pages → About (301 permanent redirect)
+app.get(HIDDEN_PAGES.flatMap(p => ['/' + p, '/' + p.replace(/\.html$/i, '')]), (req, res) => res.redirect(301, '/about'));
 
-// Clean URLs: 301 redirect /index.html -> / and /:page.html -> /:page (preserving query strings)
+// Clean URLs & canonical 301 redirects (preserving query strings)
 const SITE_ROOT = path.resolve(__dirname, '..');
-app.get('/index.html', (req, res) => {
+const ALIAS_REDIRECTS = {
+  '/home': '/',
+  '/home.html': '/',
+  '/index': '/',
+  '/index.html': '/',
+  '/booking': '/book',
+  '/booking.html': '/book',
+  '/schedule': '/book',
+  '/schedule.html': '/book',
+  '/faqs': '/faq',
+  '/faqs.html': '/faq',
+  '/privacy-policy': '/privacy',
+  '/privacy-policy.html': '/privacy',
+  '/terms-of-service': '/terms',
+  '/terms-of-service.html': '/terms',
+  '/terms-and-conditions': '/terms',
+  '/prices': '/pricing',
+  '/prices.html': '/pricing',
+  '/rates': '/pricing',
+  '/contact-us': '/contact',
+  '/contact-us.html': '/contact',
+  '/about-us': '/about',
+  '/about-us.html': '/about',
+  '/service': '/services',
+  '/service.html': '/services',
+};
+app.use((req, res, next) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+  const p = req.path || '/';
+  if (p.startsWith('/api/') || p.startsWith('/assets/')) return next();
   const qs = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
-  res.redirect(301, '/' + qs);
+  // Strip trailing slashes on non-root paths with 301
+  if (p.length > 1 && p.endsWith('/')) {
+    const clean = p.replace(/\/+$/, '');
+    const target = ALIAS_REDIRECTS[clean.toLowerCase()] || clean;
+    return res.redirect(301, target + qs);
+  }
+  const aliasTarget = ALIAS_REDIRECTS[p.toLowerCase()];
+  if (aliasTarget) {
+    return res.redirect(301, aliasTarget + qs);
+  }
+  next();
 });
 app.get(/^\/([a-z0-9-]+)\.html$/i, (req, res, next) => {
   const slug = req.params[0];
+  if (DEMO_PAGE_RE.test(`${slug}.html`)) return next();
   const filePath = path.join(SITE_ROOT, `${slug}.html`);
   if (!fs.existsSync(filePath)) return next();
   const qs = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
@@ -962,6 +1006,7 @@ app.get('/worker', (req, res) => {
   res.sendFile(path.join(SITE_ROOT, 'admin.html'));
 });
 app.get(/^\/([a-z0-9-]+)$/i, (req, res, next) => {
+  if (DEMO_PAGE_RE.test(`${req.params[0]}.html`)) return next();
   const filePath = path.join(SITE_ROOT, `${req.params[0]}.html`);
   if (!fs.existsSync(filePath)) return next();
   res.setHeader('Cache-Control', 'no-cache');
@@ -2555,12 +2600,42 @@ async function migrateNewYear2027Promo() {
   console.log('[Migration] Activated NEWYEAR20 (20% off all cleaning services) & switched off Black Nov / Christmas decorations');
 }
 
+// Branded 404 fallback for unknown routes (and JSON 404 for unknown /api/* routes)
+app.use((req, res) => {
+  if (req.path.startsWith('/api/')) {
+    return res.status(404).json({ error: 'API endpoint not found.' });
+  }
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  res.setHeader('Cache-Control', 'no-cache');
+  const notFoundPath = path.join(SITE_ROOT, '404.html');
+  if (fs.existsSync(notFoundPath)) {
+    return res.status(404).sendFile(notFoundPath);
+  }
+  res.status(404).type('text/plain').send('404 - Page Not Found');
+});
+
+async function migrateUnifiedBusinessConfig() {
+  if (SETTINGS_CACHE.get('unified_business_config_v1')) return;
+  const cur = getSite();
+  cur.booking_email = DEFAULT_SITE.booking_email;
+  cur.info_email = DEFAULT_SITE.info_email;
+  cur.hours = DEFAULT_SITE.hours;
+  cur.service_areas = DEFAULT_SITE.service_areas;
+  if (cur.policies && cur.policies.privacy_security) {
+    cur.policies.privacy_security = cur.policies.privacy_security.replace(/info@boviccleaning\.com/gi, 'booking@boviccleaning.com');
+  }
+  await setSetting('site', cur);
+  await setSetting('unified_business_config_v1', '1');
+  console.log('[Migration] Unified business email, hours & service area config');
+}
+
 async function startServer() {
   await db.init();
   await loadSettingsCache();
   await migrateRebrandPropertySolutions();
   await migrateCleaningOnlyAndSouthAtlanta();
   await migrateNewYear2027Promo();
+  await migrateUnifiedBusinessConfig();
   JWT_SECRET = await resolveJwtSecret();
   refreshStripeRuntime();
   await catalog.init();

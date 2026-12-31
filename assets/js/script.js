@@ -1092,16 +1092,20 @@
         $(this)
           .find(".accrodion-title")
           .on("click", function () {
-            if ($(this).parent().hasClass("active") === false) {
-              $(".accrodion-grp." + accrodionName)
-                .find(".accrodion")
-                .removeClass("active");
-              $(".accrodion-grp." + accrodionName)
-                .find(".accrodion")
-                .find(".accrodion-content")
-                .slideUp();
-              $(this).parent().addClass("active");
-              $(this).parent().find(".accrodion-content").slideDown();
+            var $item = $(this).parent();
+            var isOpen = $item.hasClass("active");
+            $(".accrodion-grp." + accrodionName)
+              .find(".accrodion")
+              .removeClass("active")
+              .find(".accrodion-title button")
+              .attr("aria-expanded", "false");
+            $(".accrodion-grp." + accrodionName)
+              .find(".accrodion .accrodion-content")
+              .slideUp();
+            if (!isOpen) {
+              $item.addClass("active");
+              $item.find(".accrodion-title button").attr("aria-expanded", "true");
+              $item.find(".accrodion-content").slideDown();
             }
           });
       });

@@ -243,7 +243,9 @@
     document.head.appendChild(css);
 
     function iosSteps() {
-      return 'Tap <b>Share</b> <span aria-hidden="true">⬆︎</span> at the bottom of Safari, then <b>Add to Home Screen</b>.';
+      return isIOS
+        ? 'Tap <b>Share</b> <span aria-hidden="true">⬆︎</span> at the bottom of Safari, then <b>Add to Home Screen</b>.'
+        : 'Open your browser menu (<b>⋮</b> or <b>Share</b>) and choose <b>Install app</b> or <b>Add to Home Screen</b>.';
     }
 
     function buildBanner() {
@@ -253,7 +255,7 @@
       el.id = 'bovic-app-banner';
       el.setAttribute('role', 'dialog');
       el.setAttribute('aria-label', 'Install the Bovic app');
-      el.innerHTML = `<img src="/assets/images/favicons/apple-touch-icon.png?v=3" alt="">
+      el.innerHTML = `<img src="/assets/images/favicons/apple-touch-icon.png?v=4" alt="">
         <div class="t"><strong>Get the Bovic app</strong>Book in seconds from your home screen. Free, no app store.
           <div class="ios">${iosSteps()}</div></div>
         <button type="button" class="go">Install</button>
@@ -274,7 +276,7 @@
         if (choice && choice.outcome === 'accepted') {
           if (typeof window.gtag === 'function') window.gtag('event', 'app_installed');
         } else store.set();
-      } else if (isIOS) {
+      } else {
         el.classList.add('ios-help', 'show');
       }
     }
@@ -284,8 +286,8 @@
       if (!list || list.querySelector('.bovic-install-li')) return;
       const li = document.createElement('li');
       li.className = 'bovic-install-li';
-      li.innerHTML = '<i class="fas fa-mobile-alt"></i><a role="button" tabindex="0">Install our app</a>';
-      li.querySelector('a').addEventListener('click', e => { e.preventDefault(); runInstall(); });
+      li.innerHTML = '<i class="fas fa-mobile-alt" aria-hidden="true"></i><button type="button" style="background:none;border:0;color:inherit;padding:0;font:inherit;cursor:pointer;text-decoration:underline;">Install our app</button>';
+      li.querySelector('button').addEventListener('click', e => { e.preventDefault(); runInstall(); });
       list.appendChild(li);
     }
 
@@ -293,11 +295,12 @@
       if (recentlyDismissed || onBookingFlow) return;
       setTimeout(() => {
         const el = buildBanner();
-        if (isIOS && !deferredPrompt) el.classList.add('ios-help');
+        if (!deferredPrompt) el.classList.add('ios-help');
         requestAnimationFrame(() => el.classList.add('show'));
       }, 9000);
     }
 
+    addMenuLink();
     window.addEventListener('beforeinstallprompt', e => {
       e.preventDefault(); // show our own banner instead of the browser's mini-bar
       deferredPrompt = e;
@@ -677,12 +680,12 @@
               }
               #bovic-promo-fab { animation: bovicBlackGlow 2.6s infinite; transition: transform .18s ease; }
               #bovic-promo-fab:hover { transform: translateY(-2px) scale(1.02); }
-              /* Phones: compact pill (icon + "Black Nov / 20% OFF") at bottom-right so it never covers the hero buttons */
+              /* Phones: compact pill anchored bottom-left so it never covers hero Book buttons or scroll-to-top */
               @media (max-width: 767px) {
-                #bovic-promo-fab { left: auto !important; right: 14px !important; bottom: 128px !important; padding: 5px 11px 5px 5px !important; gap: 7px !important; }
+                #bovic-promo-fab { left: 12px !important; right: auto !important; bottom: 16px !important; padding: 5px 11px 5px 5px !important; gap: 7px !important; }
                 #bovic-promo-fab .bovic-fab-text span:first-child { font-size: 9px !important; }
                 #bovic-promo-fab .bovic-fab-text span:last-child { font-size: 11px !important; }
-                #bovic-promo-popover { left: 12px !important; right: 12px !important; width: auto !important; max-width: none !important; bottom: 186px !important; }
+                #bovic-promo-popover { left: 12px !important; right: 12px !important; width: auto !important; max-width: none !important; bottom: 72px !important; }
               }
               /* Mobile menu open (theme adds body.locked): keep promo bar, pill & card from sitting on top of it */
               body.locked #bovic-promo-bar { visibility: hidden !important; }

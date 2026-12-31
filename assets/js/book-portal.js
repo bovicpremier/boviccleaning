@@ -1,12 +1,12 @@
 (() => {
   const state = {
     catalog: null,
-    paymentMethods: [],
-    demoMode: true,
+    paymentMethods: [{ key: 'later', label: 'Pay later', desc: 'Pay after cleaning (cash, Zelle, or card on site)', icon: 'fas fa-hand-holding-usd' }],
+    demoMode: false,
     service: 'standard',
     size: 'family',
     freq: 'biweekly',
-    paymentMethod: '',
+    paymentMethod: 'later',
     date: '',
     time: '',
     promoCode: '',
@@ -344,7 +344,8 @@
     else if (state.paymentMethod === 'paypal') btnText.textContent = 'Reserve & Pay via PayPal';
     else if (state.paymentMethod === 'later') btnText.textContent = 'Confirm Booking (Pay Later)';
     else if (state.paymentMethod === 'stripe_link') btnText.textContent = 'Reserve & Pay via Stripe Link';
-    else btnText.textContent = 'Proceed to Stripe Checkout';
+    else if (state.paymentMethod === 'stripe') btnText.textContent = 'Proceed to Stripe Checkout';
+    else btnText.textContent = 'Confirm Booking';
   }
 
   async function loadCalendar() {

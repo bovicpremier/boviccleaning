@@ -30947,10 +30947,22 @@ img[src*="bovic-logo"] {
 /* ============================================================
    BOVIC LAYOUT, BADGE OVERLAP, DESKTOP NAV & A11Y CONTRAST FIXES
    ============================================================ */
-/* Desktop nav: prevent wrapping or crowding between 1200px and 1440px */
-@media (min-width: 1200px) {
+/* Hide redundant second hamburger (sidebar dots icon) across all viewports */
+.main-menu__nav-sidebar-icon,
+.navSidebar-button {
+  display: none !important;
+}
+
+/* Desktop nav: visible at 992px+ (laptop & desktop), hide mobile hamburger at 992px+ */
+@media (min-width: 992px) {
+  .main-menu .mobile-nav__toggler,
+  .main-menu-two .mobile-nav__toggler,
+  .stricky-header .mobile-nav__toggler {
+    display: none !important;
+  }
   .main-menu .main-menu__list,
-  .main-menu-two .main-menu__list {
+  .main-menu-two .main-menu__list,
+  .stricky-header .main-menu__list {
     display: flex !important;
     flex-wrap: nowrap !important;
     align-items: center !important;
@@ -30961,15 +30973,15 @@ img[src*="bovic-logo"] {
     white-space: nowrap !important;
   }
   .main-menu .main-menu__list > li + li {
-    margin-left: 24px !important;
+    margin-left: 22px !important;
   }
   .main-menu-two .main-menu__list > li + li {
-    margin-left: 20px !important;
+    margin-left: 18px !important;
   }
   .main-menu__wrapper-inner,
   .main-menu-two__wrapper-inner {
     flex-wrap: nowrap !important;
-    gap: 16px;
+    gap: 14px;
   }
   .main-menu__right,
   .main-menu-two__right {
@@ -30977,19 +30989,22 @@ img[src*="bovic-logo"] {
     white-space: nowrap !important;
   }
 }
-@media (min-width: 1200px) and (max-width: 1380px) {
+@media (min-width: 992px) and (max-width: 1380px) {
   .main-menu .main-menu__list > li + li,
   .main-menu-two .main-menu__list > li + li {
-    margin-left: 14px !important;
+    margin-left: 12px !important;
   }
   .main-menu .main-menu__list > li > a,
   .main-menu-two .main-menu__list > li > a {
-    font-size: 14.5px !important;
+    font-size: 14px !important;
+  }
+  .main-menu__call {
+    display: none !important;
   }
   .main-menu__btn-box .thm-btn,
   .main-menu-two__btn-box .thm-btn {
-    padding: 11px 18px !important;
-    font-size: 14px !important;
+    padding: 10px 16px !important;
+    font-size: 13.5px !important;
   }
 }
 
@@ -31023,13 +31038,17 @@ img[src*="bovic-logo"] {
   }
 }
 .scroll-to-top {
-  bottom: 24px !important;
-  right: 22px !important;
+  bottom: 20px !important;
+  right: 20px !important;
   z-index: 9990 !important;
 }
+/* Compact bottom-left promo pill: never stretches across page or overlaps Book / scroll-to-top */
 #bovic-promo-fab {
-  bottom: 84px !important;
-  right: 20px !important;
+  left: 18px !important;
+  right: auto !important;
+  bottom: 18px !important;
+  width: auto !important;
+  max-width: 220px !important;
 }
 
 /* Accessibility: high-contrast buttons, visible focus rings, screen-reader utility */

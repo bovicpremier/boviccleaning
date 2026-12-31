@@ -1455,7 +1455,7 @@ app.post('/api/bookings/checkout', async (req, res) => {
     }
     const demoSession = 'demo_cs_' + crypto.randomBytes(8).toString('hex');
     await db.run('UPDATE bookings SET stripe_session_id = ? WHERE id = ?', demoSession, booking.id);
-    return res.json({ mode: 'demo', checkoutUrl: `${BASE_URL}/book.html?status=demo_pay&session_id=${demoSession}&amount=${(finalPrice / 100).toFixed(2)}`, bookingCode: code });
+    return res.json({ mode: 'demo', checkoutUrl: `${BASE_URL}/book?status=demo_pay&session_id=${demoSession}&amount=${(finalPrice / 100).toFixed(2)}`, bookingCode: code });
   } catch (err) {
     console.error('[Checkout Error]', err);
     res.status(500).json({ error: 'We could not start your checkout. Please try again or call 678-799-4634.' });
@@ -2227,7 +2227,7 @@ app.post('/api/admin/followups/test', authRequired(STAFF_ROLES), async (req, res
     id: null, booking_code: 'BOV-SAMPLE', customer_name: req.user.name || 'Sample Customer', customer_email: req.user.email,
     service_type: 'Standard Home Cleaning', cleaning_date: businessToday(), time_slot: '9:00 AM',
   };
-  const bookUrl = `${BASE_URL}/book.html`;
+  const bookUrl = `${BASE_URL}/book`;
   const unsub = unsubscribeUrl(req.user.email);
   const a = await mailer.sendFollowupThanks(sample, { reviewUrl: f.review_url || (site.social && site.social.google_business) || '', bookUrl, unsubscribeUrl: unsub });
   const b = await mailer.sendFollowupRebook(sample, { days: f.rebook_days || 30, bookUrl, unsubscribeUrl: unsub, offerText: f.rebook_offer });
@@ -2496,7 +2496,7 @@ function unsubPage(title, body) {
 app.get('/api/public/unsubscribe', async (req, res) => {
   const email = normEmail(req.query.e);
   if (!email || !validUnsub(email, req.query.t)) return res.status(400).send(unsubPage('Link not valid', '<p>This unsubscribe link is incomplete. Reply to any of our emails and we\'ll remove you.</p>'));
-  if (await isOptedOut(email)) return res.send(unsubPage('You\'re unsubscribed', '<p>You won\'t get follow-up emails from us. Booking confirmations and reminders still arrive.</p><a class="b" href="/index.html">Back to website</a>'));
+  if (await isOptedOut(email)) return res.send(unsubPage('You\'re unsubscribed', '<p>You won\'t get follow-up emails from us. Booking confirmations and reminders still arrive.</p><a class="b" href="/">Back to website</a>'));
   res.send(unsubPage('Stop follow-up emails?', `<p>${mailer.esc(email)} will no longer get thank-you or "time to rebook" emails. Booking confirmations and reminders still arrive.</p>
     <form method="post"><input type="hidden" name="e" value="${mailer.esc(email)}"><input type="hidden" name="t" value="${mailer.esc(req.query.t)}"><button type="submit">Unsubscribe</button></form>`));
 });
@@ -2505,7 +2505,7 @@ app.post('/api/public/unsubscribe', async (req, res) => {
   const token = (req.body && req.body.t) || req.query.t;
   if (!email || !validUnsub(email, token)) return res.status(400).send(unsubPage('Link not valid', '<p>Reply to any of our emails and we\'ll remove you.</p>'));
   await db.run('INSERT OR IGNORE INTO email_optouts (email) VALUES (?)', email);
-  res.send(unsubPage('You\'re unsubscribed', '<p>You won\'t get follow-up emails from us. Booking confirmations and reminders still arrive.</p><a class="b" href="/index.html">Back to website</a>'));
+  res.send(unsubPage('You\'re unsubscribed', '<p>You won\'t get follow-up emails from us. Booking confirmations and reminders still arrive.</p><a class="b" href="/">Back to website</a>'));
 });
 
 async function runFollowupSweep(now = Date.now()) {
@@ -2514,7 +2514,7 @@ async function runFollowupSweep(now = Date.now()) {
   if (hour < FOLLOWUP_SEND_HOURS[0] || hour >= FOLLOWUP_SEND_HOURS[1]) return { skipped: 'outside sending hours' };
   const site = getSite();
   const reviewUrl = f.review_url || (site.social && site.social.google_business) || '';
-  const bookUrl = `${BASE_URL}/book.html`;
+  const bookUrl = `${BASE_URL}/book`;
   const result = { thanks: 0, rebook: 0 };
 
   if (f.thanks_enabled !== false) {

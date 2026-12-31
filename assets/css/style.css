@@ -31038,17 +31038,37 @@ img[src*="bovic-logo"] {
   }
 }
 .scroll-to-top {
-  bottom: 20px !important;
-  right: 20px !important;
+  bottom: 24px !important;
+  right: 16px !important;
   z-index: 9990 !important;
 }
-/* Compact bottom-left promo pill: never stretches across page or overlaps Book / scroll-to-top */
+/* Compact bottom-right promo pill (left of scroll-to-top): zero overlap with chat-icon or left-aligned Book CTA */
 #bovic-promo-fab {
-  left: 18px !important;
-  right: auto !important;
-  bottom: 18px !important;
+  left: auto !important;
+  right: 72px !important;
+  bottom: 20px !important;
   width: auto !important;
   max-width: 220px !important;
+}
+#bovic-promo-popover {
+  left: auto !important;
+  right: 20px !important;
+  bottom: 80px !important;
+}
+@media (max-width: 767px) {
+  #bovic-promo-fab {
+    left: auto !important;
+    right: 14px !important;
+    bottom: 16px !important;
+  }
+  .chat-icon {
+    left: 14px !important;
+    bottom: 16px !important;
+  }
+  .scroll-to-top {
+    bottom: 72px !important;
+    right: 14px !important;
+  }
 }
 
 /* Accessibility: high-contrast buttons, visible focus rings, screen-reader utility */

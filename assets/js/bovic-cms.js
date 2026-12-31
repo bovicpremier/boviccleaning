@@ -668,8 +668,9 @@
           document.body.insertBefore(bar, document.body.firstChild);
         }
 
-        // Floating Corner Black Icon Widget + Expandable Offer Card
-        if (!document.getElementById('bovic-promo-fab')) {
+        // Floating Corner Promo Pill + Expandable Offer Card (skip on /book where inline promo chip is already in the summary)
+        const isBookPage = /^\/book(\.html)?$/i.test(location.pathname);
+        if (!isBookPage && !document.getElementById('bovic-promo-fab')) {
           if (!document.getElementById('bovic-promo-css')) {
             const st = document.createElement('style');
             st.id = 'bovic-promo-css';
@@ -680,9 +681,8 @@
               }
               #bovic-promo-fab { animation: bovicBlackGlow 2.6s infinite; transition: transform .18s ease; }
               #bovic-promo-fab:hover { transform: translateY(-2px) scale(1.02); }
-              /* Phones: compact pill anchored bottom-left so it never covers hero Book buttons or scroll-to-top */
               @media (max-width: 767px) {
-                #bovic-promo-fab { left: 12px !important; right: auto !important; bottom: 16px !important; padding: 5px 11px 5px 5px !important; gap: 7px !important; }
+                #bovic-promo-fab { left: auto !important; right: 14px !important; bottom: 16px !important; padding: 5px 11px 5px 5px !important; gap: 7px !important; }
                 #bovic-promo-fab .bovic-fab-text span:first-child { font-size: 9px !important; }
                 #bovic-promo-fab .bovic-fab-text span:last-child { font-size: 11px !important; }
                 #bovic-promo-popover { left: 12px !important; right: 12px !important; width: auto !important; max-width: none !important; bottom: 72px !important; }
@@ -695,10 +695,9 @@
             document.head.appendChild(st);
           }
 
-          const hasChatBtn = Boolean(document.querySelector('.chat-icon'));
-          // Sits on the bottom edge beside the chat bubble (not above it) so it never covers hero buttons
-          const fabBottom = hasChatBtn ? 44 : 24;
-          const fabLeft = hasChatBtn ? 96 : 24;
+          // Sits bottom-right (left of scroll-to-top) so it never overlaps chat-icon or left-aligned Hero Book CTA
+          const fabBottom = 20;
+          const fabRight = 72;
 
           const makeIconSvg = () => {
             const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -736,7 +735,8 @@
           fab.style.cssText = [
             'position:fixed',
             `bottom:${fabBottom}px`,
-            `left:${fabLeft}px`,
+            `right:${fabRight}px`,
+            'left:auto',
             'z-index:9996',
             'display:inline-flex',
             'align-items:center',

@@ -27,78 +27,119 @@
       --border: #efd9e2;
       --muted: #5d5868;
     }
-    body { font-family: 'Poppins', sans-serif; background: var(--cream); color: var(--dark); margin: 0; }
+    body { font-family: 'Poppins', sans-serif; background: var(--cream); color: var(--dark); margin: 0; -webkit-font-smoothing: antialiased; }
     h1, h2, h3, h4, h5 { font-family: 'Rubik', sans-serif; }
-    .topbar { background: var(--dark); color: #fff; padding: 12px 0; border-bottom: 3px solid var(--green); box-shadow: 0 4px 18px rgba(23,42,84,.16); }
+    .topbar { background: var(--dark); color: #fff; padding: 12px 0; border-bottom: 3px solid var(--green); box-shadow: 0 4px 18px rgba(23,42,84,.16); position: sticky; top: 0; z-index: 90; }
     .topbar a { color: #fff; text-decoration: none; font-weight: 500; }
-    .topbar .bovic-brand-lockup { display: inline-flex; align-items: center; gap: 10px; line-height: 1.1; }
-    .topbar .bovic-brand-lockup img { height: 56px; width: 56px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,255,255,0.35); box-shadow: 0 3px 12px rgba(0,0,0,0.3); }
+    .topbar .bovic-brand-lockup { display: inline-flex; align-items: center; gap: 11px; line-height: 1.1; }
+    .topbar .bovic-brand-lockup img { height: 52px; width: 52px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,255,255,0.35); box-shadow: 0 3px 12px rgba(0,0,0,0.3); }
     .topbar .bovic-brand-text { display: flex; flex-direction: column; }
-    .topbar .bovic-brand-top { font-size: 19px; font-weight: 800; font-style: italic; letter-spacing: 0.3px; }
+    .topbar .bovic-brand-top { font-size: 18px; font-weight: 800; font-style: italic; letter-spacing: 0.3px; }
     .topbar .bovic-brand-top .bovic-w { color: #fff; }
     .topbar .bovic-brand-top .bovic-p { color: #ec2088; }
-    .topbar .bovic-brand-sub { font-size: 11px; font-weight: 600; color: #38d2ed; margin-top: 2px; }
-    .topbar .nav-link-item { color: #e2eaf8; margin-left: 22px; font-size: 14px; transition: color .2s; }
+    .topbar .bovic-brand-sub { font-size: 10.5px; font-weight: 600; color: #38d2ed; margin-top: 2px; }
+    .topbar .nav-link-item { color: #e2eaf8; margin-left: 20px; font-size: 14px; transition: color .2s; }
     .topbar .nav-link-item:hover { color: #ec2088; }
-    .topbar .call { color: #fff; background: var(--green); padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px; margin-left: 22px; }
-    .topbar .call:hover { background: var(--pink-dark); color: #fff; }
+    .topbar .call { color: #fff; background: linear-gradient(135deg, var(--green) 0%, var(--pink-dark) 100%); padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px; margin-left: 20px; box-shadow: 0 4px 12px rgba(236,32,136,.32); }
+    .topbar .call:hover { filter: brightness(1.06); color: #fff; }
+
+    /* Hero Band + Trust Strip */
     .hero-band {
       background:
-        radial-gradient(circle at 85% 20%, rgba(236,32,136,.28) 0, transparent 45%),
-        radial-gradient(circle at 10% 90%, rgba(41,197,224,.24) 0, transparent 45%),
-        linear-gradient(135deg, var(--dark) 0%, var(--navy-2) 100%);
-      color: #fff; padding: 40px 0 34px;
+        radial-gradient(circle at 85% 18%, rgba(236,32,136,.32) 0, transparent 45%),
+        radial-gradient(circle at 10% 90%, rgba(41,197,224,.26) 0, transparent 45%),
+        linear-gradient(135deg, #102044 0%, var(--dark) 55%, var(--navy-2) 100%);
+      color: #fff; padding: 38px 0 32px;
     }
-    .hero-band .tagline { color: #38d2ed; font-family: 'Rubik', sans-serif; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
-    .hero-band h1 { font-weight: 700; font-size: clamp(28px, 4vw, 42px); margin-bottom: 8px; color: #fff; }
-    .hero-band p { color: #e3ebf7; margin: 0; max-width: 68ch; font-size: 15px; }
-    .card-box { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 24px; box-shadow: 0 10px 28px rgba(23,42,84,.06); margin-bottom: 20px; }
-    .step-badge { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: var(--green); color: #fff; font-weight: 700; font-size: 14px; margin-right: 10px; flex-shrink: 0; }
-    .section-h { font-weight: 700; font-size: 18px; display: flex; align-items: center; margin-bottom: 16px; color: var(--dark); }
-    .tz-pill { margin-left: auto; font-size: 11.5px; font-weight: 600; color: #0e7490; background: #e0f7fc; border: 1px solid #bae6fd; padding: 4px 10px; border-radius: 999px; }
-    .choice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
-    .choice-btn { border: 2px solid var(--border); background: #fff; border-radius: 12px; padding: 13px 12px; text-align: left; cursor: pointer; transition: all .15s; }
-    .choice-btn:hover { border-color: var(--green); }
-    .choice-btn.active { border-color: var(--green); background: var(--blush); box-shadow: 0 0 0 3px rgba(236,32,136,.14); }
-    .choice-btn strong { display: block; font-size: 14px; color: var(--dark); font-weight: 600; }
-    .choice-btn small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .pay-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
-    .pay-btn { display: flex; align-items: flex-start; gap: 12px; border: 2px solid var(--border); background: #fff; border-radius: 12px; padding: 14px; text-align: left; cursor: pointer; transition: all .15s; }
+    .hero-band .tagline { color: #38d2ed; font-family: 'Rubik', sans-serif; font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .09em; margin-bottom: 6px; }
+    .hero-band h1 { font-weight: 800; font-size: clamp(28px, 4vw, 42px); margin-bottom: 8px; color: #fff; letter-spacing: -0.01em; }
+    .hero-band p { color: #e3ebf7; margin: 0; max-width: 68ch; font-size: 15px; line-height: 1.6; }
+    .hero-trust-pills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    .hero-trust-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.18);
+      backdrop-filter: blur(4px);
+      color: #fff; font-size: 12.5px; font-weight: 600;
+      padding: 6px 13px; border-radius: 999px;
+    }
+    .hero-trust-pill i { color: var(--gold); }
+
+    /* Step Progress Strip */
+    .step-strip { background: #fff; border-bottom: 1px solid var(--border); padding: 12px 0; }
+    .step-strip-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; font-weight: 600; color: var(--muted); }
+    .step-strip-item { display: inline-flex; align-items: center; gap: 8px; }
+    .step-strip-num { width: 24px; height: 24px; border-radius: 50%; background: var(--blush); color: var(--pink-dark); border: 1px solid rgba(236,32,136,.3); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+
+    /* Cards & Controls */
+    .card-box { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 26px; box-shadow: 0 10px 30px rgba(23,42,84,.055); margin-bottom: 22px; }
+    .step-badge { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--green) 0%, var(--pink-dark) 100%); color: #fff; font-weight: 700; font-size: 14px; margin-right: 11px; flex-shrink: 0; box-shadow: 0 4px 10px rgba(236,32,136,.28); }
+    .section-h { font-weight: 700; font-size: 18.5px; display: flex; align-items: center; margin-bottom: 18px; color: var(--dark); padding-bottom: 12px; border-bottom: 1px solid #f4eaf0; }
+    .tz-pill { margin-left: auto; font-size: 11.5px; font-weight: 600; color: #0e7490; background: #e0f7fc; border: 1px solid #bae6fd; padding: 4px 11px; border-radius: 999px; }
+    .choice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 11px; }
+    .choice-btn { position: relative; border: 2px solid var(--border); background: #fff; border-radius: 13px; padding: 14px 14px; text-align: left; cursor: pointer; transition: border-color .15s, background .15s, transform .12s, box-shadow .15s; }
+    .choice-btn:hover { border-color: var(--green); transform: translateY(-1px); }
+    .choice-btn.active { border-color: var(--green); background: var(--blush); box-shadow: 0 0 0 3px rgba(236,32,136,.15); }
+    .choice-btn.active::after { content: '✓'; position: absolute; top: 9px; right: 11px; width: 20px; height: 20px; border-radius: 50%; background: var(--green); color: #fff; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+    .choice-btn strong { display: block; font-size: 14px; color: var(--dark); font-weight: 600; padding-right: 20px; }
+    .choice-btn small { display: block; font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .pay-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 11px; }
+    .pay-btn { display: flex; align-items: flex-start; gap: 12px; border: 2px solid var(--border); background: #fff; border-radius: 13px; padding: 15px; text-align: left; cursor: pointer; transition: all .15s; }
     .pay-btn:hover { border-color: var(--green); }
-    .pay-btn.active { border-color: var(--green); background: var(--blush); box-shadow: 0 0 0 3px rgba(236,32,136,.14); }
+    .pay-btn.active { border-color: var(--green); background: var(--blush); box-shadow: 0 0 0 3px rgba(236,32,136,.15); }
     .pay-btn i { font-size: 20px; color: var(--green); margin-top: 2px; }
+    .card-box .form-control, .card-box .form-select { border-radius: 10px; border: 1.5px solid #e5d8e2; padding: 10px 13px; font-size: 14px; }
+    .card-box .form-control:focus, .card-box .form-select:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(236,32,136,.14); }
+
     /* Calendar */
     .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .cal-header button { border: 1px solid var(--border); background: #fff; border-radius: 8px; padding: 6px 12px; font-weight: 600; cursor: pointer; color: var(--dark); }
-    .cal-header button:hover { border-color: var(--green); color: var(--green); }
-    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
-    .cal-dow { font-size: 12px; font-weight: 600; color: var(--muted); padding: 6px 0; }
-    .cal-day { padding: 10px 4px; border-radius: 10px; border: 1px solid var(--border); background: #fff; font-weight: 600; font-size: 14px; cursor: pointer; transition: all .15s; color: var(--dark); }
-    .cal-day:hover:not(:disabled) { border-color: var(--green); background: var(--blush); }
-    .cal-day.selected { background: var(--dark); color: #fff; border-color: var(--dark); box-shadow: 0 4px 12px rgba(23,42,84,.25); }
-    .cal-day:disabled { background: #f3eff2; color: #b5aeb8; cursor: not-allowed; border-color: transparent; text-decoration: line-through; }
+    .cal-header button { border: 1.5px solid var(--border); background: #fff; border-radius: 10px; padding: 7px 14px; font-weight: 600; cursor: pointer; color: var(--dark); transition: all .15s; }
+    .cal-header button:hover { border-color: var(--green); color: var(--green); background: var(--blush); }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px; text-align: center; }
+    .cal-dow { font-size: 12px; font-weight: 700; color: var(--muted); padding: 6px 0; text-transform: uppercase; letter-spacing: .04em; }
+    .cal-day { padding: 11px 4px; border-radius: 10px; border: 1.5px solid var(--border); background: #fff; font-weight: 600; font-size: 14px; cursor: pointer; transition: all .15s; color: var(--dark); }
+    .cal-day:hover:not(:disabled) { border-color: var(--green); background: var(--blush); transform: translateY(-1px); }
+    .cal-day.selected { background: var(--dark); color: #fff; border-color: var(--dark); box-shadow: 0 4px 14px rgba(23,42,84,.28); }
+    .cal-day:disabled { background: #f5f2f5; color: #b7afb9; cursor: not-allowed; border-color: transparent; text-decoration: line-through; }
+    .cal-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; font-size: 12px; color: var(--muted); }
+    .cal-legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .cal-dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
     .slot-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
-    .slot-btn { border: 2px solid var(--border); background: #fff; border-radius: 10px; padding: 11px 12px; font-weight: 600; cursor: pointer; color: var(--dark); display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
-    .slot-btn small { font-weight: 500; font-size: 11px; color: var(--muted); }
-    .slot-btn.selected { background: var(--green); color: #fff; border-color: var(--green); }
-    .slot-btn.selected small { color: #ffe4f2; }
+    .slot-btn { border: 2px solid var(--border); background: #fff; border-radius: 11px; padding: 12px 14px; font-weight: 600; cursor: pointer; color: var(--dark); display: flex; justify-content: space-between; align-items: center; font-size: 14px; transition: all .15s; }
+    .slot-btn:hover:not(:disabled) { border-color: var(--green); background: var(--blush); }
+    .slot-btn small { font-weight: 600; font-size: 11px; color: #0e7490; background: #e0f7fc; padding: 2px 8px; border-radius: 999px; }
+    .slot-btn.selected { background: linear-gradient(135deg, var(--green) 0%, var(--pink-dark) 100%); color: #fff; border-color: var(--green); box-shadow: 0 6px 16px rgba(236,32,136,.28); }
+    .slot-btn.selected small { color: #fff; background: rgba(255,255,255,.22); }
     .slot-btn:disabled { opacity: .45; cursor: not-allowed; text-decoration: line-through; }
-    /* Summary */
-    .summary-card { position: sticky; top: 20px; background: var(--dark); color: #fff; border-radius: 16px; padding: 26px; border: 1px solid var(--navy-2); box-shadow: 0 14px 36px rgba(23,42,84,.2); }
-    .summary-row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px dashed rgba(255,255,255,.16); font-size: 14px; }
+
+    /* Executive Summary */
+    .summary-card { position: sticky; top: 88px; background: linear-gradient(180deg, #132347 0%, var(--dark) 100%); color: #fff; border-radius: 18px; padding: 26px; border: 1px solid rgba(255,255,255,.12); box-shadow: 0 18px 42px rgba(23,42,84,.24); overflow: hidden; }
+    .summary-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--green) 0%, var(--gold) 50%, var(--cyan) 100%); }
+    .summary-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,.12); }
+    .summary-head img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1.5px solid rgba(255,255,255,.35); }
+    .summary-row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px dashed rgba(255,255,255,.16); font-size: 13.5px; }
     .summary-row span { color: #c7d6f0; }
-    .summary-total { font-family: 'Rubik', sans-serif; font-size: 32px; font-weight: 700; color: #38d2ed; margin: 16px 0; }
-    .btn-pay { width: 100%; background: var(--green); color: #fff; border: 0; border-radius: 999px; padding: 14px 20px; font-weight: 700; font-size: 16px; cursor: pointer; transition: background .2s, transform .15s; text-decoration: none; display: inline-flex; justify-content: center; align-items: center; gap: 8px; }
-    .btn-pay:hover { background: var(--pink-dark); color: #fff; transform: translateY(-1px); }
+    .summary-row strong { text-align: right; }
+    .summary-total-wrap { display: flex; align-items: baseline; justify-content: space-between; margin: 16px 0 12px; padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,.07); border: 1px solid rgba(56,210,237,.22); }
+    .summary-total-lbl { font-size: 12.5px; font-weight: 600; color: #c7d6f0; text-transform: uppercase; letter-spacing: .06em; }
+    .summary-total { font-family: 'Rubik', sans-serif; font-size: 30px; font-weight: 800; color: #38d2ed; margin: 0; font-variant-numeric: tabular-nums; }
+    .btn-pay { width: 100%; background: linear-gradient(135deg, var(--green) 0%, var(--pink-dark) 100%); color: #fff; border: 0; border-radius: 999px; padding: 14px 20px; font-weight: 700; font-size: 16px; cursor: pointer; transition: filter .2s, transform .15s, box-shadow .2s; text-decoration: none; display: inline-flex; justify-content: center; align-items: center; gap: 8px; box-shadow: 0 8px 22px rgba(236,32,136,.38); }
+    .btn-pay:hover { filter: brightness(1.06); color: #fff; transform: translateY(-1px); box-shadow: 0 10px 26px rgba(236,32,136,.48); }
     .btn-pay:disabled { opacity: .6; cursor: wait; transform: none; }
-    .trust-note { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; color: #c7d6f0; margin-top: 14px; }
-    .status-banner { background: #fff; border-radius: 16px; padding: 36px; text-align: center; border: 2px solid var(--green); max-width: 680px; margin: 30px auto; box-shadow: 0 14px 40px rgba(23,42,84,.08); }
+    .trust-note { display: flex; align-items: flex-start; gap: 9px; font-size: 12px; color: #c7d6f0; margin-top: 14px; line-height: 1.5; }
+    .status-banner { background: #fff; border-radius: 18px; padding: 36px; text-align: center; border: 2px solid var(--green); max-width: 680px; margin: 30px auto; box-shadow: 0 14px 40px rgba(23,42,84,.08); }
+
+    /* Compact Branded Footer */
+    .book-footer { background: var(--dark); color: #c7d6f0; padding: 28px 0; border-top: 3px solid var(--green); margin-top: 24px; font-size: 13.5px; }
+    .book-footer a { color: #38d2ed; text-decoration: none; font-weight: 500; }
+    .book-footer a:hover { color: #fff; text-decoration: underline; }
+
     @media (max-width: 640px) {
       .topbar .nav-link-item { margin-left: 12px; font-size: 13px; }
       .topbar .call { display: none; }
-      .card-box { padding: 16px; }
+      .card-box { padding: 18px; }
       .slot-grid { grid-template-columns: 1fr; }
       .tz-pill { display: none; }
+      .step-strip { display: none; }
     }
   </style>
   <meta name="robots" content="index, follow" />
@@ -114,7 +155,13 @@
 
 <header class="topbar">
   <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
-    <a href="/"><img src="assets/images/resources/bovic-logo-2.png?v=5" alt="BOVIC Premier Cleaning &amp; Property Solutions"></a>
+    <a href="/" class="bovic-brand-lockup">
+      <img src="assets/images/resources/bovic-logo-2.png?v=5" alt="BOVIC Premier Cleaning &amp; Property Solutions">
+      <span class="bovic-brand-text">
+        <span class="bovic-brand-top"><span class="bovic-w">BOVIC</span> <span class="bovic-p">PREMIER</span></span>
+        <span class="bovic-brand-sub">Cleaning &amp; Property Solutions</span>
+      </span>
+    </a>
     <nav class="d-flex align-items-center flex-wrap" aria-label="Primary Navigation">
       <a class="nav-link-item" href="/">Home</a>
       <a class="nav-link-item" href="/about">About</a>
@@ -129,11 +176,28 @@
 
 <section class="hero-band">
   <div class="container">
-    <div class="tagline">BOVIC Premier Cleaning &amp; Property Solutions · Atlanta — Peachtree City, Sharpsburg, Newnan &amp; Fayetteville</div>
+    <div class="tagline">BOVIC Premier Cleaning &amp; Property Solutions &middot; Peachtree City, Sharpsburg, Newnan &amp; Fayetteville</div>
     <h1>Book Your Cleaning Online</h1>
-    <p>Choose your service, pick an open date and arrival window (Atlanta Eastern Time), and get an instant official invoice &amp; confirmation sent straight to your email.</p>
+    <p>Choose your service, pick an open date and arrival window (Atlanta Eastern Time), and receive an official stamped PDF invoice &amp; confirmation straight to your email.</p>
+    <div class="hero-trust-pills">
+      <span class="hero-trust-pill"><i class="fas fa-shield-alt" aria-hidden="true"></i>Registered Georgia LLC &middot; Insured</span>
+      <span class="hero-trust-pill"><i class="fas fa-hand-holding-usd" aria-hidden="true"></i>Pay After Your Clean (Cash · Zelle · Card On-Site)</span>
+      <span class="hero-trust-pill"><i class="fas fa-file-invoice-dollar" aria-hidden="true"></i>Official PDF Invoice Emailed</span>
+      <span class="hero-trust-pill"><i class="fas fa-check-circle" aria-hidden="true"></i>48-Hour Re-Clean Guarantee</span>
+    </div>
   </div>
 </section>
+
+<div class="step-strip" aria-label="Booking Steps">
+  <div class="container">
+    <div class="step-strip-inner">
+      <span class="step-strip-item"><span class="step-strip-num">1</span> Select Service &amp; Size</span>
+      <span class="step-strip-item"><span class="step-strip-num">2</span> Pick Date &amp; Arrival Window</span>
+      <span class="step-strip-item"><span class="step-strip-num">3</span> Enter Contact &amp; Address</span>
+      <span class="step-strip-item"><span class="step-strip-num">4</span> Confirm &amp; Get PDF Invoice</span>
+    </div>
+  </div>
+</div>
 
 <main class="container py-5">
   <div id="status-view" style="display:none;"></div>
@@ -171,6 +235,11 @@
           <div class="cal-dow">Wed</div><div class="cal-dow">Thu</div><div class="cal-dow">Fri</div><div class="cal-dow">Sat</div>
         </div>
         <div class="cal-grid" id="cal-days"></div>
+        <div class="cal-legend" aria-label="Calendar Legend">
+          <span><i class="cal-dot" style="background:#fff;border:1.5px solid #efd9e2;"></i> Available</span>
+          <span><i class="cal-dot" style="background:#172a54;"></i> Selected</span>
+          <span><i class="cal-dot" style="background:#f5f2f5;border:1px solid #ddd;"></i> Closed / Full (Sundays Closed)</span>
+        </div>
 
         <div class="mt-3" id="slot-section" style="display:none;">
           <label class="form-label fw-semibold small text-muted">Available Slots (ET) for <span id="picked-date-label" class="text-dark"></span></label>
@@ -225,7 +294,13 @@
     <!-- Summary Sidebar -->
     <div class="col-lg-4">
       <div class="summary-card">
-        <h4 style="font-weight:700;margin-bottom:14px;color:#fff;">Booking Summary</h4>
+        <div class="summary-head">
+          <img src="assets/images/resources/bovic-logo-2.png?v=5" alt="">
+          <div>
+            <h4 style="font-weight:700;margin:0;color:#fff;font-size:18px;">Booking Summary</h4>
+            <div style="font-size:11.5px;color:#38d2ed;">No upfront card required &middot; Pay after clean</div>
+          </div>
+        </div>
         <div class="summary-row"><span>Service</span><strong id="sum-service">—</strong></div>
         <div class="summary-row"><span>Size</span><strong id="sum-size">—</strong></div>
         <div class="summary-row"><span>Frequency</span><strong id="sum-freq">—</strong></div>
@@ -245,7 +320,10 @@
         <div class="small mt-1" style="color:#b8c9e8;font-size:11.5px;line-height:1.4;">
           Promo terms: <strong>NEWYEAR20</strong> takes 20% off priced cleaning packages through Jan 31, 2027. One promo per booking; custom commercial quotes are priced at consultation.
         </div>
-        <div class="summary-total" id="sum-price">—</div>
+        <div class="summary-total-wrap">
+          <span class="summary-total-lbl">Estimated Total</span>
+          <div class="summary-total" id="sum-price">—</div>
+        </div>
         <div id="checkout-error" class="alert alert-danger py-2 px-3 small" role="alert" style="display:none;"></div>
         <div class="form-check mb-3 small text-start">
           <input class="form-check-input" type="checkbox" id="c-terms" required>
@@ -265,7 +343,22 @@
   </div>
 </main>
 
-<script src="assets/js/bovic-cms.js?v=20261231v7"></script>
+<footer class="book-footer">
+  <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <div class="site-footer__copyright-text fw-semibold text-white">&copy; 2026 BOVIC Premier Cleaning &amp; Property Solutions. All Rights Reserved.</div>
+      <div class="small mt-1">Mon–Sat: 8:00 AM – 6:00 PM ET (Closed Sunday) &middot; Peachtree City, Sharpsburg, Newnan, Fayetteville &amp; nearby Atlanta communities</div>
+    </div>
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      <a href="tel:+16787994634"><i class="fas fa-phone-alt me-1" aria-hidden="true"></i>678-799-4634</a>
+      <a href="mailto:booking@boviccleaning.com">booking@boviccleaning.com</a>
+      <a href="/terms">Terms</a>
+      <a href="/privacy">Privacy</a>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/bovic-cms.js?v=20261231v8"></script>
 <script src="assets/js/book-portal.js?v=20261231v3"></script>
 </body>
 </html>

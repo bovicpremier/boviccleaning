@@ -459,7 +459,7 @@ async function loadSettingsCache() {
 function getSite() {
   const rawVal = SETTINGS_CACHE.get('site');
   const base = JSON.parse(JSON.stringify(DEFAULT_SITE));
-  const autoYear = tzParts().year;
+  const autoYear = tzParts(Date.now()).year;
   base.copyright_text = (base.copyright_text || '').replace(/©\s*20\d{2}/g, `© ${autoYear}`);
   if (!rawVal) return base;
   try {

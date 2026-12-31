@@ -29,46 +29,25 @@
     }
     body { font-family: 'Poppins', sans-serif; background: var(--cream); color: var(--dark); margin: 0; -webkit-font-smoothing: antialiased; }
     h1, h2, h3, h4, h5 { font-family: 'Rubik', sans-serif; }
-    .topbar { background: var(--dark); color: #fff; padding: 12px 0; border-bottom: 3px solid var(--green); box-shadow: 0 4px 18px rgba(23,42,84,.16); position: sticky; top: 0; z-index: 90; }
+    .topbar { background: var(--dark); color: #fff; padding: 10px 0; border-bottom: 2px solid var(--green); box-shadow: 0 4px 16px rgba(23,42,84,.14); position: sticky; top: 0; z-index: 90; }
     .topbar a { color: #fff; text-decoration: none; font-weight: 500; }
-    .topbar .bovic-brand-lockup { display: inline-flex; align-items: center; gap: 11px; line-height: 1.1; }
-    .topbar .bovic-brand-lockup img { height: 52px; width: 52px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,255,255,0.35); box-shadow: 0 3px 12px rgba(0,0,0,0.3); }
+    .topbar .bovic-brand-lockup { display: inline-flex; align-items: center; gap: 10px; line-height: 1.1; }
+    .topbar .bovic-brand-lockup img { height: 42px; width: 42px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,255,255,0.35); }
     .topbar .bovic-brand-text { display: flex; flex-direction: column; }
-    .topbar .bovic-brand-top { font-size: 18px; font-weight: 800; font-style: italic; letter-spacing: 0.3px; }
+    .topbar .bovic-brand-top { font-size: 16.5px; font-weight: 800; font-style: italic; letter-spacing: 0.3px; }
     .topbar .bovic-brand-top .bovic-w { color: #fff; }
     .topbar .bovic-brand-top .bovic-p { color: #ec2088; }
-    .topbar .bovic-brand-sub { font-size: 10.5px; font-weight: 600; color: #38d2ed; margin-top: 2px; }
-    .topbar .nav-link-item { color: #e2eaf8; margin-left: 20px; font-size: 14px; transition: color .2s; }
-    .topbar .nav-link-item:hover { color: #ec2088; }
-    .topbar .call { color: #fff; background: linear-gradient(135deg, var(--green) 0%, var(--pink-dark) 100%); padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px; margin-left: 20px; box-shadow: 0 4px 12px rgba(236,32,136,.32); }
+    .topbar .bovic-brand-sub { font-size: 10px; font-weight: 600; color: #38d2ed; margin-top: 1px; }
+    .topbar .back-link { color: #d6e4f7; font-size: 13.5px; font-weight: 600; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,.22); transition: all .15s; }
+    .topbar .back-link:hover { color: #fff; border-color: #38d2ed; background: rgba(56,210,237,.12); }
+    .topbar .call { color: #fff; background: linear-gradient(135deg, var(--green) 0%, var(--pink-dark) 100%); padding: 7px 15px; border-radius: 999px; font-weight: 600; font-size: 13.5px; box-shadow: 0 4px 12px rgba(236,32,136,.32); }
     .topbar .call:hover { filter: brightness(1.06); color: #fff; }
-
-    /* Hero Band + Trust Strip */
-    .hero-band {
-      background:
-        radial-gradient(circle at 85% 18%, rgba(236,32,136,.32) 0, transparent 45%),
-        radial-gradient(circle at 10% 90%, rgba(41,197,224,.26) 0, transparent 45%),
-        linear-gradient(135deg, #102044 0%, var(--dark) 55%, var(--navy-2) 100%);
-      color: #fff; padding: 38px 0 32px;
-    }
-    .hero-band .tagline { color: #38d2ed; font-family: 'Rubik', sans-serif; font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .09em; margin-bottom: 6px; }
-    .hero-band h1 { font-weight: 800; font-size: clamp(28px, 4vw, 42px); margin-bottom: 8px; color: #fff; letter-spacing: -0.01em; }
-    .hero-band p { color: #e3ebf7; margin: 0; max-width: 68ch; font-size: 15px; line-height: 1.6; }
-    .hero-trust-pills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
-    .hero-trust-pill {
-      display: inline-flex; align-items: center; gap: 7px;
-      background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.18);
-      backdrop-filter: blur(4px);
-      color: #fff; font-size: 12.5px; font-weight: 600;
-      padding: 6px 13px; border-radius: 999px;
-    }
-    .hero-trust-pill i { color: var(--gold); }
-
-    /* Step Progress Strip */
-    .step-strip { background: #fff; border-bottom: 1px solid var(--border); padding: 12px 0; }
-    .step-strip-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; font-weight: 600; color: var(--muted); }
-    .step-strip-item { display: inline-flex; align-items: center; gap: 8px; }
-    .step-strip-num { width: 24px; height: 24px; border-radius: 50%; background: var(--blush); color: var(--pink-dark); border: 1px solid rgba(236,32,136,.3); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+    .book-page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px; margin-bottom: 18px; }
+    .book-page-head h1 { font-weight: 800; font-size: clamp(22px, 3vw, 30px); margin: 0; color: var(--dark); letter-spacing: -0.01em; }
+    .book-page-head p { margin: 2px 0 0; font-size: 13.5px; color: var(--muted); }
+    .book-trust-inline { display: flex; flex-wrap: wrap; gap: 8px; }
+    .book-trust-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: var(--dark); background: #fff; border: 1px solid var(--border); padding: 5px 11px; border-radius: 999px; }
+    .book-trust-chip i { color: var(--green); }
 
     /* Cards & Controls */
     .card-box { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 26px; box-shadow: 0 10px 30px rgba(23,42,84,.055); margin-bottom: 22px; }
@@ -154,51 +133,34 @@
 <body>
 
 <header class="topbar">
-  <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
+  <div class="container d-flex justify-content-between align-items-center gap-2">
     <a href="/" class="bovic-brand-lockup">
       <img src="assets/images/resources/bovic-logo-2.png?v=5" alt="BOVIC Premier Cleaning &amp; Property Solutions">
       <span class="bovic-brand-text">
         <span class="bovic-brand-top"><span class="bovic-w">BOVIC</span> <span class="bovic-p">PREMIER</span></span>
-        <span class="bovic-brand-sub">Cleaning &amp; Property Solutions</span>
+        <span class="bovic-brand-sub">Online Booking Portal</span>
       </span>
     </a>
-    <nav class="d-flex align-items-center flex-wrap" aria-label="Primary Navigation">
-      <a class="nav-link-item" href="/">Home</a>
-      <a class="nav-link-item" href="/about">About</a>
-      <a class="nav-link-item" href="/services">Services</a>
-      <a class="nav-link-item" href="/pricing">Pricing</a>
-      <a class="nav-link-item" href="/faq">FAQs</a>
-      <a class="nav-link-item" href="/contact">Contact</a>
-      <a class="call" href="tel:+16787994634"><i class="fas fa-phone-alt me-1" aria-hidden="true"></i> 678-799-4634</a>
-    </nav>
+    <div class="d-flex align-items-center gap-2">
+      <a class="back-link" href="/"><i class="fas fa-arrow-left me-1" aria-hidden="true"></i>Website</a>
+      <a class="call" href="tel:+16787994634"><i class="fas fa-phone-alt me-1" aria-hidden="true"></i>678-799-4634</a>
+    </div>
   </div>
 </header>
 
-<section class="hero-band">
-  <div class="container">
-    <div class="tagline">BOVIC Premier Cleaning &amp; Property Solutions &middot; Peachtree City, Sharpsburg, Newnan &amp; Fayetteville</div>
-    <h1>Book Your Cleaning Online</h1>
-    <p>Choose your service, pick an open date and arrival window (Atlanta Eastern Time), and receive an official stamped PDF invoice &amp; confirmation straight to your email.</p>
-    <div class="hero-trust-pills">
-      <span class="hero-trust-pill"><i class="fas fa-shield-alt" aria-hidden="true"></i>Registered Georgia LLC &middot; Insured</span>
-      <span class="hero-trust-pill"><i class="fas fa-file-invoice-dollar" aria-hidden="true"></i>Official PDF Invoice Emailed</span>
-      <span class="hero-trust-pill"><i class="fas fa-check-circle" aria-hidden="true"></i>48-Hour Re-Clean Guarantee</span>
+<main class="container py-4">
+  <div class="book-page-head">
+    <div>
+      <h1>Book Your Cleaning Online</h1>
+      <p>Peachtree City, Sharpsburg, Newnan &amp; Fayetteville &middot; Mon–Sat (Atlanta ET) &middot; Instant PDF Invoice</p>
+    </div>
+    <div class="book-trust-inline">
+      <span class="book-trust-chip"><i class="fas fa-shield-alt" aria-hidden="true"></i>Insured GA LLC</span>
+      <span class="book-trust-chip"><i class="fas fa-file-invoice-dollar" aria-hidden="true"></i>Official PDF Invoice</span>
+      <span class="book-trust-chip"><i class="fas fa-check-circle" aria-hidden="true"></i>48-Hr Guarantee</span>
     </div>
   </div>
-</section>
 
-<div class="step-strip" aria-label="Booking Steps">
-  <div class="container">
-    <div class="step-strip-inner">
-      <span class="step-strip-item"><span class="step-strip-num">1</span> Select Service &amp; Size</span>
-      <span class="step-strip-item"><span class="step-strip-num">2</span> Pick Date &amp; Arrival Window</span>
-      <span class="step-strip-item"><span class="step-strip-num">3</span> Enter Contact &amp; Address</span>
-      <span class="step-strip-item"><span class="step-strip-num">4</span> Confirm &amp; Get PDF Invoice</span>
-    </div>
-  </div>
-</div>
-
-<main class="container py-5">
   <div id="status-view" style="display:none;"></div>
 
   <div id="booking-view" class="row g-4">
